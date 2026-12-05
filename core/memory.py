@@ -60,17 +60,22 @@ def _json_search(query: str, tags: list[str] | None, k: int) -> list[Fact]:
     return [f for _, f in scored[:k]]
 
 
+GBRAIN_HIT = re.compile(r"^\[[\d.]+\]\s+([\w/-]+)\s+--", re.M)
+
+
 def _gbrain_search(query: str, tags: list[str] | None, k: int) -> list[Fact]:
+    """One `gbrain search` per query (the brief, then up to 3 tags); result
+    lines look like `[1.22] office-plan -- ...`, where the slug is our fact id."""
     facts = {f.id: f for f in load_facts()}
     found: list[str] = []
-    for q in [query] + list(tags or []):
+    for q in [query] + list(tags or [])[:3]:
         try:
-            out = subprocess.run(["gbrain", "search", q], capture_output=True, text=True,
-                                 timeout=15).stdout
+            out = subprocess.run(["gbrain", "search", q], capture_output=True, text=True, timeout=20).stdout
         except Exception:
             continue
-        for fid in facts:  # map page slugs in the output back to fact ids
-            if fid in out and fid not in found:
+        for slug in GBRAIN_HIT.findall(out):
+            fid = slug.split("/")[-1]
+            if fid in facts and fid not in found:
                 found.append(fid)
     return [facts[f] for f in found[:k]]
 

@@ -48,7 +48,9 @@ python -m core.memory export                  # one Markdown page per fact
 gbrain import data/brand/gbrain --no-embed
 ```
 
-With `MEMORY_BACKEND=auto`, the app uses GBrain when the CLI is installed and falls back to `data/brand/facts.json`.
+With `MEMORY_BACKEND=auto`, the app uses GBrain when the `gbrain` command is installed and falls back to `data/brand/facts.json`. The page header shows which one is live (GBrain or JSON). Check with `python -m core.memory "office plan price"`: the first line says `backend: gbrain`.
+
+If `bun install -g github:...` fails, install from a clone: `git clone https://github.com/garrytan/gbrain && cd gbrain && bun install && bun link`.
 
 ### Local writer model
 

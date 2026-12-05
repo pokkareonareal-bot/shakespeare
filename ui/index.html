@@ -200,15 +200,16 @@ function renderFoot() {
   $("more").onclick = () => { const d = $("details"); d.classList.toggle("open"); $("more").textContent = d.classList.contains("open") ? "Hide" : "Tests"; };
   const wb = st.wb ? `<b>${st.wb.score}</b>/10` : "…";
   const npass = (r.tests || []).filter((t) => t.passed).length;
-  $("scores").innerHTML = `<b>${npass}/${(r.tests || []).length}</b> tests · attempt <b>${r.attempt}</b> · Slop <b>${r.slop}</b> · WritingBench ${wb}`;
+  $("scores").innerHTML = `<b>${npass}/${(r.tests || []).length}</b> tests · <b>${r.drafts_total}</b> drafts competed · Slop <b>${r.slop}</b> · WritingBench ${wb}`;
   if (st.status === "approved" && st.result.signal === "engagement") {
     $("scores").innerHTML = `<span class="eng">Impressions <input id="imp" type="number" placeholder="1200"> Likes <input id="lk" type="number" placeholder="48"> <button id="logEng">Log</button></span>`;
     $("logEng").onclick = logEngagement;
   }
   const mark = (t) => (t.passed ? "✓" : t.skipped ? "–" : "✕");
-  let html = `<p class="k">${r.passed ? "Passed all tests" : "Best of " + r.attempts.length + " attempts · did not pass every test"} on attempt ${r.attempt} of ${r.attempts.length}</p>`;
+  let html = `<p class="k">Draft ${r.champion} ${r.passed ? "passed all 6 tests" : "is the best draft but did not pass every test"} · ${r.drafts_total} drafts over ${r.rounds.length} round${r.rounds.length > 1 ? "s" : ""}</p>`;
   html += (r.tests || []).map((t) => `<p>${mark(t)} ${esc(t.name)}<span>${esc(t.detail)}</span></p>`).join("");
-  html += `<p class="k">Attempts</p>` + r.attempts.map((a) => `<p>Attempt ${a.n} · ${a.tests.filter((t) => t.passed).length}/${a.tests.length} tests<span>${a.tests.filter((t) => !t.passed && !t.skipped).map((t) => t.name).join(", ") || "all passed"} · slop ${a.slop}</span></p>`).join("");
+  html += `<p class="k">Head-to-head</p>` + r.rounds.map((rd) => rd.matches.map((m) =>
+    `<p>Round ${rd.round} · draft ${m.champion} vs draft ${m.challenger} → draft ${m.winner === "champion" ? m.champion : m.challenger}<span>${m.how === "tests" ? "by tests: " : "by judge: "}${esc(m.reason)}</span></p>`).join("")).join("");
   if (st.wb) html += `<p class="k">WritingBench ${st.wb.score}/10<span>5 criteria written for this request · judge ${esc(st.wb.judge)}</span></p>` +
     st.wb.criteria.map((c) => `<p>${esc(c.name)}<span>${c.score}/10</span></p>`).join("");
   html += `<p>${esc(r.title)} v${r.version}<span>learns from ${r.signal === "engagement" ? "engagement" : "your edits"}</span></p>`;
@@ -249,16 +250,18 @@ function onEvent(ev, st, first) {
     case "spec": if (ev.status === "done") say(`Factory · spec: ${d.spec.title}`); break;
     case "build": if (ev.status === "start") say(`Factory · build${/attempt (\d)/.test(ev.title) && RegExp.$1 !== "1" ? " (attempt " + RegExp.$1 + ")" : ""}`); break;
     case "audition":
-      if (ev.status === "start") say("Factory · testing against a plain model");
-      if (ev.status === "fail") say(`Factory · test failed (slop ${d.slop} vs ${d.baseline_slop}), rebuilding with notes`);
-      if (ev.status === "done") say(`Factory · test passed: slop ${d.slop} vs plain model ${d.baseline_slop}`);
+      if (ev.status === "start") say("Factory · testing the new agent on 3 briefs");
+      if (ev.status === "fail") say(`Factory · test failed (slop ${d.slop}), rebuilding with notes`);
+      if (ev.status === "done") say(`Factory · test passed: slop ${d.slop}, ${d.unsupported_claims} unsupported claims`);
       break;
     case "deploy": say(`Factory · deployed ${d.title} v${d.version}`); break;
     case "memory": say(`Pulling ${(d.facts || []).length} facts from ${String(d.backend).startsWith("gbrain") ? "GBrain" : "memory"}`); say(`Writing on ${writerName()}`); break;
     case "criteria": say("WritingBench: 5 test criteria written for this request"); break;
-    case "attempt": {
-      const failing = d.tests.filter((t) => !t.passed && !t.skipped).map((t) => t.name);
-      say(d.passed ? `Attempt ${d.n} of ${d.max} · all 6 tests passed` : `Attempt ${d.n} of ${d.max} · failed ${failing.join(", ") || "writingbench"} · iterating`);
+    case "round": {
+      const beat = d.matches.filter((m) => m.winner === "challenger").length;
+      const head = d.round === 1 ? `Round 1 of ${d.max} · ${d.drafts} drafts compete` : `Round ${d.round} of ${d.max} · ${d.drafts} challengers vs champion`;
+      say(`${head} · draft ${d.champion} ${d.round > 1 && !beat ? "holds" : "wins"}`);
+      say(d.passed ? `Draft ${d.champion} passed all 6 tests` : `Draft ${d.champion} still fails ${d.failing.join(", ") || "WritingBench"} · next round`);
       break;
     }
     case "result": st.pending = d; break;

@@ -8,9 +8,9 @@ YC Requests for Startups (Winter 2027): **LLMs That Write Well** · **Own Your I
 
 1. **Ask**: "What are you looking for?" ("Instagram caption for the Low Tide launch")
 2. **Route**: the router finds the agent for that kind of writing.
-3. **Deploy if needed**: the software factory builds a new agent: spec → build → test against a plain model → deploy. Failed tests go back to build with notes.
+3. **Deploy if needed**: the software factory builds a new agent: spec → build → test → deploy. Failed tests go back to build with notes.
 4. **Write**: the agent writes from facts in company memory (GBrain), each with a source and a date.
-5. **Test and iterate (the text factory)**: every draft runs a 6-test suite, like code in CI. Failing tests become notes and the agent rewrites, up to 6 attempts; every third attempt starts fresh to escape dead ends. It stops at the first draft that passes all 6; otherwise you get the best attempt and see which tests failed.
+5. **Drafts compete (the text factory)**: round 1 writes 3 drafts; each runs the test suite, like code in CI, and they go head-to-head (fewer failing tests wins; ties go to a pairwise judge on this request's WritingBench criteria). Each later round, two challengers try to beat the champion: a rewrite built from its failing tests and a fresh draft that avoids them. Up to 6 rounds; it stops when the champion passes all 6 tests, otherwise you get the champion and see which tests it fails.
 6. **Learn**: captions log engagement; emails save the writer's edits as "edited beats draft" pairs. Both feed LoRA training with DPO, gated by an eval that promotes or rolls back.
 
 ## Software lifecycle stages automated
@@ -19,9 +19,9 @@ YC Requests for Startups (Winter 2027): **LLMs That Write Well** · **Own Your I
 |---|---|---|
 | 1. Specification | Spec agent turns a request into an agent spec: rules, metric, learning signal, test briefs | Real |
 | 3. Code generation | Build agent generates the agent (prompt template + config) and rebuilds from test notes | Real |
-| 4. Testing & QA | Test: EQ-Bench slop score, claim check against company memory, brand rules; must beat a plain model | Real |
+| 4. Testing & QA | Test: EQ-Bench slop score, claim check against company memory, brand rules on 3 test briefs | Real |
 | 6. Deployment | Deploy agent registers the agent; the router and API can call it | Real |
-| 3–4, per request | Text factory: generate → 6 tests → notes → rewrite, up to 6 attempts | Real |
+| 3–4, per request | Text factory: drafts compete head-to-head on a 6-test suite, up to 6 rounds | Real |
 | 7–8. Operations & maintenance | Engagement + writer edits captured → preference pairs → LoRA (DPO) → eval gate → promote or roll back | Capture and pair-building real; **training not run today; adapter history simulated** |
 
 ## Run it

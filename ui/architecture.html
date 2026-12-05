@@ -121,8 +121,8 @@
 
   <!-- 4 clean + check -->
   <div class="el box" data-step="4" style="left:880px;top:115px;width:240px;height:205px">
-    <span class="tag gold">Text factory</span><h4>Test + iterate</h4>
-    <ul class="checks"><li>Brand rules · Facts in memory</li><li>Slop (EQ-Bench formula)</li><li>AI tells · Readability</li><li>WritingBench (5 criteria)</li><li>Fail → notes → rewrite, up to 6</li></ul></div>
+    <span class="tag gold">Text factory</span><h4>Test + compete</h4>
+    <ul class="checks"><li>Brand rules · Facts in memory</li><li>Slop (EQ-Bench formula)</li><li>AI tells · Readability</li><li>WritingBench (5 criteria)</li><li>Drafts compete, up to 6 rounds</li></ul></div>
 
   <!-- 5 output -->
   <div class="el box" data-step="5" style="left:1180px;top:160px;width:180px;height:92px">
@@ -133,7 +133,7 @@
   <div class="el panel-label" data-step="6" style="left:40px;top:556px;color:var(--blue)">Software factory · builds new agents</div>
   <div class="el box" data-step="6" style="left:40px;top:585px;width:190px;height:100px"><span class="tag blue">Stage 1 · Spec</span><h4>Spec</h4><p>Request → spec, rules, metric, test briefs</p></div>
   <div class="el box" data-step="6" style="left:275px;top:585px;width:190px;height:100px"><span class="tag blue">Stage 3 · Build</span><h4>Build</h4><p>Generates the agent</p></div>
-  <div class="el box" data-step="6" style="left:510px;top:585px;width:190px;height:100px"><span class="tag blue">Stage 4 · QA</span><h4>Test</h4><p>Must beat a plain model</p></div>
+  <div class="el box" data-step="6" style="left:510px;top:585px;width:190px;height:100px"><span class="tag blue">Stage 4 · QA</span><h4>Test</h4><p>Must clear the quality bar</p></div>
   <div class="el box" data-step="6" style="left:745px;top:585px;width:190px;height:100px"><span class="tag blue">Stage 6 · Deploy</span><h4>Deploy</h4><p>Live, callable by API</p></div>
 
   <!-- 7 learning loop -->
@@ -157,9 +157,9 @@ const CAPTIONS = [
   "You say what you need. The router finds the agent for that kind of writing.",
   "Every fact comes from company memory, built on GBrain: prices, dates, customers, each with its source and date. Facts never go into model weights.",
   "Each agent specializes in one kind of writing, with its own prompt and its own LoRA adapter slot.",
-  "Every draft runs through a test suite like code in CI: brand rules, facts checked against memory, EQ-Bench slop score, AI tells, readability and WritingBench. Failures go back as notes and it rewrites, up to six times, until it passes.",
+  "Drafts compete against each other. Each runs a test suite like code in CI: brand rules, facts in memory, EQ-Bench slop, AI tells, readability, WritingBench. The champion is challenged by rewrites built from its failing tests, up to six rounds, until it passes.",
   "What comes out sounds like the company and only says what's true.",
-  "No agent for it yet? The software factory builds one: spec, build, test against a plain model, deploy. A failed test goes back to build with notes.",
+  "No agent for it yet? The software factory builds one: spec, build, test, deploy. A failed test goes back to build with notes.",
   "Then every agent keeps improving. Captions learn from engagement, emails learn from the writer's edits. Both become preference pairs that train a LoRA with DPO, and a new version must pass the gate or it rolls back.",
   "",
 ];

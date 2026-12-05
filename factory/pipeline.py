@@ -34,8 +34,11 @@ def hire(request: str, run_id: str | None = None, nested: bool = False) -> dict:
                 emit(run_id, top, "end", "Deployed", data={"module": entry})
                 return {"run_id": run_id, "passed": True, "module": entry, "report": report}
             notes = report["notes"]
-        emit(run_id, top, "end", "Not deployed: failed every test", data={"report": report})
-        return {"run_id": run_id, "passed": False, "report": report}
+        # Don't dead-end: deploy the last build, flagged, so the request still gets written.
+        entry = deploy(spec, report, run_id)
+        emit(run_id, top, "end", "Deployed below the bar (best build after all retries)",
+             data={"module": entry, "report": report})
+        return {"run_id": run_id, "passed": False, "module": entry, "report": report}
     except Exception as e:
         emit(run_id, top, "fail", f"Error: {e}")
         raise

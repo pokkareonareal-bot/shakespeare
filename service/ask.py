@@ -24,7 +24,7 @@ from concurrent.futures import ThreadPoolExecutor
 from core import config, llm, memory, registry, runtime
 from core.events import emit, new_run
 from factory.pipeline import hire
-from qa import claims, rules, slop, suite, writingbench
+from qa import arena, claims, rules, slop, suite, writingbench
 
 from .spans import fact_spans
 
@@ -122,9 +122,6 @@ def _reason(d: dict) -> str:
     return "Slop: " + ", ".join(sorted({h["text"] for h in d["hits"]})[:3])
 
 
-MAX_ATTEMPTS = 6
-
-
 def _rewrite(messages: list[dict], prev: str, notes: list[str], fresh: bool) -> str:
     """Next attempt: revise the best draft with the failing tests as notes,
     or (every third attempt) start fresh with the notes, to escape a dead end."""
@@ -143,33 +140,69 @@ def _rewrite(messages: list[dict], prev: str, notes: list[str], fresh: bool) -> 
         role="write", writer=True, temperature=0.6)
 
 
-def text_factory(name: str, module: dict, request: str, run_id: str, extra_facts, max_attempts: int = MAX_ATTEMPTS):
-    """Generate -> test -> iterate, like CI for text. Stops at the first attempt
-    that passes all tests; otherwise returns the best of max_attempts."""
+MAX_ROUNDS = 6
+FIRST_ROUND_DRAFTS = 3
+
+
+def text_factory(name: str, module: dict, request: str, run_id: str, extra_facts, max_rounds: int = MAX_ROUNDS):
+    """Drafts compete against each other, like a tournament with CI tests.
+
+    Round 1: 3 drafts. Each runs the 5 fast tests; the champion is the one that
+    beats the others head-to-head (fewer failing tests, ties go to a pairwise
+    judge on this request's WritingBench criteria).
+    Rounds 2..6: two challengers try to beat the champion: a rewrite of the
+    champion using its failing tests as notes, and a fresh draft that avoids them.
+    When the champion passes the fast five, it takes the WritingBench test.
+    Stops when the champion passes all 6 tests; otherwise returns the champion
+    after 6 rounds, with its failing tests."""
     spec = module["spec"]
-    first = runtime.run_module(name, request, n=1, run_id=run_id, extra_facts=extra_facts)
+    first = runtime.run_module(name, request, n=FIRST_ROUND_DRAFTS, run_id=run_id, extra_facts=extra_facts)
     messages, facts = first["messages"], first["facts"]
     crit = writingbench.criteria_for(request)
     emit(run_id, "criteria", "done", "WritingBench criteria for this request", data={"criteria": crit})
-    text, attempts, best = first["drafts"][0], [], None
-    if config.MOCK:  # mock: start from a sloppy draft so the loop is visible
+    drafts = first["drafts"]
+    if config.MOCK:  # mock: start from weaker drafts so the rounds are visible
         from core.mock import DRAFTS, _kind
-        text = DRAFTS[_kind(messages[0]["content"])]["rough"][0]
-    for k in range(1, max_attempts + 1):
-        if k > 1:
-            text = _rewrite(messages, best["text"], suite.notes(attempts[-1]), fresh=(k % 3 == 1))
-        res = {**suite.run(text, facts, spec, request, crit), "n": k}
-        attempts.append(res)
-        if best is None or suite.rank(res) < suite.rank(best):
-            best = res
-        failing = [t["name"] for t in res["tests"] if not t["passed"]]
-        emit(run_id, "attempt", "done" if res["passed"] else "fail",
-             f"Attempt {k}/{max_attempts}: " + ("all tests passed" if res["passed"] else "failed " + ", ".join(failing)),
-             data={"n": k, "max": max_attempts, "passed": res["passed"], "tests": res["tests"],
-                   "slop": res["slop"], "text": res["text"], "hits": res["hits"]})
-        if res["passed"]:
+        k = _kind(messages[0]["content"])
+        drafts = DRAFTS[k]["rough"] + DRAFTS[k]["baseline"][:1] + DRAFTS[k]["rough"]
+
+    champion, rounds, n = None, [], 0
+    for r in range(1, max_rounds + 1):
+        if r > 1:
+            fix = suite.notes(champion)
+            drafts = [_rewrite(messages, champion["text"], fix, fresh=False),
+                      _rewrite(messages, champion["text"], fix, fresh=True)]
+        with ThreadPoolExecutor(max_workers=3) as ex:
+            results = list(ex.map(lambda t: suite.run(t, facts, spec, request, crit, with_wb=False), drafts))
+        matches = []
+        for res in results:
+            n += 1
+            res = {**res, "id": n, "round": r}
+            if champion is None:
+                champion = res
+                continue
+            m = arena.match(champion, res, request, crit)
+            matches.append({"champion": champion["id"], "challenger": n, **m})
+            if m["winner"] == "challenger":
+                champion = res
+        cheap_ok = all(t["passed"] for t in champion["tests"] if t["name"] != "WritingBench")
+        if cheap_ok and not champion.get("writingbench"):
+            champion = suite.add_writingbench(champion, request, crit, spec)
+        failing = [t["name"] for t in champion["tests"] if not t["passed"] and not t.get("skipped")]
+        ids = range(n - len(results) + 1, n + 1)
+        rounds.append({"round": r, "drafts": [{"id": i, "slop": x["slop"], "failed": x["failed"]} for i, x in zip(ids, results)],
+                       "matches": matches, "champion": champion["id"], "passed": champion["passed"]})
+        title = (f"Round {r}/{max_rounds}: draft {champion['id']} is champion" +
+                 (" and passed all tests" if champion["passed"] else
+                  f", failing {', '.join(failing) or 'WritingBench'}"))
+        emit(run_id, "round", "done" if champion["passed"] else "fail", title,
+             data={"round": r, "max": max_rounds, "drafts": len(results), "matches": matches,
+                   "champion": champion["id"], "passed": champion["passed"], "tests": champion["tests"],
+                   "slop": champion["slop"], "failing": failing})
+        if champion["passed"]:
             break
-    return best, attempts, facts, crit
+    champion["n"] = len(rounds)
+    return champion, rounds, facts, crit
 
 
 def ask(request: str, run_id: str | None = None, compare: bool = False, lead_id: str | None = None,
@@ -189,29 +222,28 @@ def ask(request: str, run_id: str | None = None, compare: bool = False, lead_id:
         else:
             emit(run_id, "router", "done", "No agent for this yet. Deploying one.", data={"agent": None, "new": True})
             res = hire(request, run_id, nested=True)
-            if not res["passed"]:
-                emit(run_id, "run", "fail", "The new agent did not pass its tests", data=res.get("report") or {})
+            if not res.get("module"):
+                emit(run_id, "run", "fail", "The factory could not build an agent", data=res.get("report") or {})
                 return {"run_id": run_id, "ok": False}
             name = res["module"]["name"]
             reg = registry.load()
 
         entry, module = reg[name], registry.load_module(name)
         spec = module["spec"]
-        best, attempts, facts, crit = text_factory(name, module, request, run_id, lead_facts)
+        best, rounds, facts, crit = text_factory(name, module, request, run_id, lead_facts)
 
-        first = attempts[0]
-        texts = [best["text"]] + ([first["text"]] if first["text"] != best["text"] else [])
+        texts = [best["text"]]
         with ThreadPoolExecutor(max_workers=2) as ex:
             all_spans = list(ex.map(lambda t: fact_spans(t, facts), texts))
-        labels = ["Final" if best["passed"] else "Best attempt", "First attempt"]
+        labels = ["Final" if best["passed"] else "Best draft"]
         options = [{"text": t, **split_subject(t), "spans": sp, "label": lb}
                    for t, sp, lb in zip(texts, all_spans, labels)]
         result = {"run_id": run_id, "ok": True, "agent": name, "title": entry.get("title"),
                   "version": entry.get("version"), "signal": learning_signal(spec), "brief": request,
                   "lead": lead, "text": best["text"], "slop": best["slop"], "hits": best["hits"],
                   "unsupported": best["unsupported"], "violations": best["violations"],
-                  "tests": best["tests"], "passed": best["passed"], "attempt": best["n"],
-                  "attempts": [{k: a[k] for k in ("n", "passed", "failed", "slop", "tests", "text")} for a in attempts],
+                  "tests": best["tests"], "passed": best["passed"], "rounds": rounds, "round": best["n"],
+                  "champion": best["id"], "drafts_total": sum(len(r["drafts"]) for r in rounds),
                   "options": options, "facts": [f.__dict__ for f in facts]}
         if compare:
             base = suite.run(runtime.run_baseline(spec, request, facts), facts, spec, request, crit, with_wb=False)

@@ -91,6 +91,17 @@ def run(text: str, facts, spec: dict, query: str, criteria: list[dict] | None = 
             "readability": read, "writingbench": wb}
 
 
+def add_writingbench(result: dict, query: str, criteria: list[dict] | None, spec: dict) -> dict:
+    """Run the expensive test on a draft that already passed the cheap five."""
+    bar = {**DEFAULTS, **{k: v for k, v in spec.get("quality_bar", {}).items() if k in DEFAULTS}}
+    wb = writingbench.evaluate(query, result["text"], criteria)
+    tests = [t for t in result["tests"] if t["name"] != "WritingBench"]
+    tests.append({"name": "WritingBench", "passed": wb["score"] >= bar["min_writingbench"], "value": wb["score"],
+                  "detail": f"{wb['score']}/10 (min {bar['min_writingbench']})"})
+    failed = [t for t in tests if not t["passed"]]
+    return {**result, "tests": tests, "writingbench": wb, "passed": not failed, "failed": len(failed)}
+
+
 def notes(result: dict) -> list[str]:
     """Failures turned into instructions for the next attempt."""
     out = []

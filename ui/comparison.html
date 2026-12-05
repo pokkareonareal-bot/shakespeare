@@ -88,7 +88,7 @@ function flags(r) {
 }
 function fill(id, label, r) {
   $(id).innerHTML = `<div class="who"><span class="label">${label}</span></div><div class="score">${r.slop}</div>
-    <div class="sub">slop · unsupported claims <b>${(r.unsupported || []).length}</b> · rule breaks <b>${(r.violations || []).length}</b> · tests passed <b>${(r.tests || []).filter((t) => t.passed).length}/${(r.tests || []).filter((t) => !t.skipped).length}</b>${r.n ? ` · attempt <b>${r.n}</b>` : " · one try"}</div>
+    <div class="sub">slop · unsupported claims <b>${(r.unsupported || []).length}</b> · rule breaks <b>${(r.violations || []).length}</b> · tests passed <b>${(r.tests || []).filter((t) => t.passed).length}/${(r.tests || []).filter((t) => !t.skipped).length}</b>${r.n ? ` · best of <b>${r.n}</b> round${r.n > 1 ? "s" : ""}` : " · one try"}</div>
     <div class="sub wb" style="margin-top:6px">WritingBench <b>…</b></div>
     <div class="txt">${highlight(r.text, r.hits)}</div>${flags(r)}`;
 }
@@ -98,7 +98,7 @@ function fillWB(id, w) {
 }
 
 const LABELS = { router: "Routing", factory: "Deploying a new agent", spec: "Spec", build: "Build", audition: "Testing", deploy: "Deploy",
-  memory: "Reading company memory", attempt: "Testing and iterating", compare: "Plain model",
+  memory: "Reading company memory", round: "Drafts competing", compare: "Plain model",
   result: "WritingBench: scoring both on 5 criteria", writingbench: "Scored" };
 async function follow(id) {
   let since = 0;

@@ -42,6 +42,10 @@ def _fallback(text: str, facts: list[Fact]) -> list[dict]:
 
 
 def fact_spans(text: str, facts: list[Fact]) -> list[dict]:
+    # A phrase is verified if any fact in company memory backs it, not only the retrieved ones.
+    from core import memory
+    seen = {f.id for f in facts}
+    facts = list(facts) + [f for f in memory.load_facts() if f.id not in seen]
     by_id = {f.id: f for f in facts}
     if config.MOCK or not facts:
         spans = _fallback(text, facts)

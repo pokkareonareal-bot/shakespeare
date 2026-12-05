@@ -5,143 +5,173 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Shakespeare</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
-:root{--bg:#000;--fg:#f5f5f5;--mute:#7a7a7a;--dim:#454545;--line:#1c1c1c;--red:#ff5a4e;--ok:#7fe0b8;--sans:'Inter',-apple-system,'Helvetica Neue',sans-serif}
-html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--sans);font-weight:300}
-.app{height:100vh;display:grid;grid-template-rows:72px minmax(0,1fr);padding:0 clamp(24px,3vw,48px)}
-.label{font-size:13px;font-weight:400;color:var(--mute)}
-header{display:flex;justify-content:space-between;align-items:center}
-header nav{display:flex;gap:22px;margin-left:40px;margin-right:auto}
-header nav a{font-size:13px;font-weight:400;color:var(--mute);text-decoration:none}
-header nav a:hover{color:var(--fg)}
-.brand{font-size:17px;font-weight:500;letter-spacing:.02em}
-.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:8px;vertical-align:1px}
-.dot.mock{background:var(--red)}
-main{display:grid;grid-template-columns:230px minmax(0,1fr) 300px;gap:clamp(28px,4vw,64px);min-height:0;padding:clamp(18px,4vh,44px) 0 clamp(18px,3vh,36px)}
-.projects{display:flex;gap:22px;align-items:center;margin-left:44px;margin-right:auto;border-left:1px solid var(--line);padding-left:28px}
-.ptab{background:none;border:none;font:400 14px var(--sans);color:var(--mute);cursor:pointer;padding:6px 0;border-bottom:1px solid transparent}
+:root{--bg:#101113;--surface:#18191D;--border:#303238;--fg:#F4F4F5;--mute:#A1A1AA;--dim:#6E6F78;--line:#26272C;--ok:#86EFAC;--red:#FF7A70;--sans:'Inter',-apple-system,'Helvetica Neue',sans-serif}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--sans);font-weight:400;-webkit-font-smoothing:antialiased}
+button{font-family:var(--sans)}
+.app{height:100vh;display:grid;grid-template-rows:76px minmax(0,1fr);padding:0 36px}
+header{display:flex;align-items:center;border-bottom:1px solid var(--border)}
+.brand{font-size:26px;font-weight:600;letter-spacing:-.02em}
+header nav{display:flex;gap:26px;margin-left:auto;margin-right:28px}
+header nav a{font-size:15px;color:var(--mute);text-decoration:none}
+header nav a:hover,header nav a.on{color:var(--fg)}
+.label{font-size:13px;color:var(--mute)}
+.cap{font-size:13px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin-bottom:12px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-right:8px;vertical-align:0}
+.dot.mock,.dot.busy{background:var(--red)}
+.dot.busy{background:var(--mute);animation:pulse 1s infinite}
+main{display:grid;grid-template-columns:250px minmax(0,1fr) 300px;gap:40px;min-height:0;padding:32px 0 28px}
+
+/* sidebar */
+.side{min-height:0;overflow:auto;display:flex;flex-direction:column}
+.projects{display:flex;flex-direction:column;gap:2px;margin-bottom:26px}
+.ptab{background:none;border:none;text-align:left;font-size:18px;color:var(--mute);cursor:pointer;padding:10px 0;border-radius:10px;transition:background .15s,color .15s,padding .15s}
 .ptab:hover{color:var(--fg)}
-.ptab.on{color:var(--fg);border-color:var(--fg)}
-.plus{background:none;border:1px solid #2a2a2a;color:var(--mute);border-radius:999px;font:400 12px var(--sans);padding:5px 12px;cursor:pointer}
-.plus:hover{color:var(--fg);border-color:#555}
-.side{min-height:0;overflow:auto}
-.addform{display:flex;flex-direction:column;gap:10px;padding:14px 0;border-top:1px solid var(--line);margin-top:6px}
-.addform input{background:none;border:none;border-bottom:1px solid #2a2a2a;color:var(--fg);font:300 14px var(--sans);padding:6px 0;outline:none}
-.addform input:focus{border-color:#666}
+.ptab.on{color:var(--fg);background:#202127;font-weight:500;padding:10px 14px}
+.plus{background:none;border:1px dashed var(--border);color:var(--dim);border-radius:8px;font-size:13px;padding:6px 12px;cursor:pointer;width:fit-content;margin-top:8px}
+.plus:hover{color:var(--fg);border-color:var(--mute)}
+.lead{display:flex;align-items:center;gap:12px;padding:10px 0;cursor:pointer;color:var(--mute);transition:color .15s}
+.lead:hover,.lead.on{color:var(--fg)}
+.lead svg{width:20px;height:20px;flex:none}
+.lead .n{font-size:16px;line-height:1.3}
+.lead.on .n{font-weight:500}
+.lead .t{font-size:12px;color:var(--dim);margin-top:2px}
+.lead .st{margin-left:auto;font-size:12px;color:var(--dim);white-space:nowrap}
+.lead .st.approved{color:var(--ok)}
+.addform{display:flex;flex-direction:column;gap:10px;padding:14px 0 4px}
+.addform input{background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--fg);font:400 14px var(--sans);padding:8px 10px;outline:none}
+.addform input:focus{border-color:var(--mute)}
 .kinds{display:flex;gap:6px}
-.kinds button{background:none;border:1px solid #2a2a2a;color:var(--mute);border-radius:999px;font:400 12px var(--sans);padding:4px 10px;cursor:pointer}
+.kinds button{background:none;border:1px solid var(--border);color:var(--mute);border-radius:999px;font-size:12px;padding:4px 10px;cursor:pointer}
 .kinds button.on{color:var(--bg);background:var(--fg);border-color:var(--fg)}
-.addform .row{display:flex;gap:10px}
+.addform .row{display:flex;gap:8px}
+.addform .row .plus{margin-top:0}
+.agentbox{margin-top:26px;padding-top:26px;border-top:1px solid var(--border)}
+.agentbox .nm{font-size:18px;color:var(--fg)}
+.agentbox .vr{font-size:16px;color:var(--mute);margin:8px 0 12px}
+.agentbox .stt{font-size:15px;color:var(--ok)}
+.agentbox .stt.idle{color:var(--mute)}
+
+/* compose */
+.compose{display:flex;flex-direction:column;min-height:0;overflow:auto;padding-right:4px}
+.crumb{font-size:18px;color:var(--mute)}
+h1{font-size:30px;font-weight:600;letter-spacing:-.02em;margin:18px 0 6px}
+#ctx{min-height:18px;margin-bottom:16px}
+.promptcard{background:var(--bg);border:1px solid var(--border);border-radius:18px;padding:22px 22px 18px;transition:border-color .2s}
+.promptcard:focus-within{border-color:#55565e}
+.field{position:relative}
+.field textarea,.ghost{font-family:var(--sans);font-size:18px;line-height:1.5;font-weight:400;width:100%;letter-spacing:0}
+.field textarea{display:block;background:transparent;border:none;outline:none;color:var(--fg);position:relative;z-index:1;padding:0;resize:none;height:54px;overflow:hidden}
+.ghost{position:absolute;left:0;top:0;color:var(--dim);white-space:pre-wrap;pointer-events:none;overflow:hidden;height:54px}
+.ghost .h{visibility:hidden}
+.cardfoot{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+.mem{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--mute)}
+.mem svg{width:18px;height:18px}
+.gen{background:#E7E7EA;color:#111;border:none;border-radius:12px;font-size:16px;font-weight:500;padding:11px 18px;cursor:pointer;transition:background .15s}
+.gen:hover{background:#fff}
+.hint{font-size:12px;color:var(--dim);margin-top:10px}
+.status{font-size:14px;color:var(--mute);height:20px;margin:14px 0 10px}
+.status.err{color:var(--red)}
+.pulse{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--fg);margin-right:10px;vertical-align:1px;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.tabs{display:none}
+.drafthead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.drafthead .l{font-size:18px;color:#D4D4D8}
+.drafthead .r{font-size:15px;color:var(--ok)}
+.drafthead .r.warn{color:var(--red)}
+.draftcard{background:var(--surface);border-radius:18px;padding:24px 22px 16px}
+.subj{font-size:24px;font-weight:600;letter-spacing:-.01em;line-height:1.25;margin-bottom:14px;outline:none}
+.subj:empty{display:none}
+.body{font-size:17px;line-height:1.6;color:#D4D4D8;white-space:pre-wrap;outline:none}
+.body[contenteditable="true"]:focus,.subj[contenteditable="true"]:focus{color:var(--fg)}
+.cur{animation:blink 1s steps(1) infinite;color:var(--fg)}
+@keyframes blink{50%{opacity:0}}
+.fx{border-bottom:1px dotted var(--dim);cursor:help;transition:border-color .4s,background .2s}
+.fx.ok{border-bottom-color:var(--ok)}
+.fx.bad{border-bottom:1px dashed var(--red)}
+.fx:hover{background:rgba(134,239,172,.1)}
+.fx.bad:hover{background:rgba(255,122,112,.1)}
+.bottom{opacity:0;transition:opacity .3s;pointer-events:none;margin-top:20px}
+.bottom.show{opacity:1;pointer-events:auto}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:16px;border-top:1px solid var(--border)}
+.check{font-size:13px;color:var(--mute);white-space:nowrap}
+.check.warn{color:var(--red)}
+.check button{background:none;border:none;color:var(--fg);font:inherit;cursor:pointer;margin-left:12px;text-decoration:underline;text-underline-offset:3px}
+.scores{font-size:13px;color:var(--mute);margin-right:auto}
+.scores b{color:var(--fg);font-weight:500}
+.send{font-size:16px;padding:6px 0;border:none;background:none;color:var(--ok);cursor:pointer;white-space:nowrap}
+.send:hover{text-decoration:underline;text-underline-offset:4px}
+.send.done{color:var(--mute);cursor:default;text-decoration:none}
+.details{max-height:0;overflow:hidden;transition:max-height .35s ease}
+.details.open{max-height:300px;overflow:auto;margin-bottom:12px}
+.details p{font-size:13px;color:var(--mute);padding:9px 0;border-top:1px solid var(--line)}
+.details s{color:var(--red)}
+.details span{font-size:12px;color:var(--dim);margin-left:10px}
+.details .k{color:var(--fg)}
+.eng{display:flex;gap:12px;align-items:center;font-size:13px;color:var(--mute)}
+.eng input{width:84px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--fg);font:400 14px var(--sans);outline:none;padding:5px 8px}
+.eng button{background:none;border:1px solid var(--border);color:var(--fg);border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer}
+.fade{animation:fade .4s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* history */
 .history{min-height:0;overflow:auto;padding-right:4px}
-.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;cursor:pointer;transition:border-color .2s,opacity .2s;opacity:.55}
-.card:hover{border-color:#3a3a3a;opacity:1}
+.card{background:var(--surface);border:1px solid transparent;border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:border-color .2s,opacity .2s;opacity:.6}
+.card:hover{border-color:var(--border);opacity:1}
 .card.mine{opacity:1}
-.card .h{display:flex;justify-content:space-between;font-size:12px;font-weight:400;color:var(--mute);margin-bottom:6px}
-.card .h b{color:var(--fg);font-weight:400}
-.card .x{font-size:13px;line-height:1.5;color:#cfcfcf;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.card .x strong{font-weight:400;color:var(--fg)}
-.card .f{font-size:11px;font-weight:400;color:var(--dim);margin-top:8px}
+.card .h{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-bottom:6px}
+.card .h b{color:var(--fg);font-weight:500}
+.card .x{font-size:13px;line-height:1.5;color:#C4C4CA;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card .x strong{font-weight:500;color:var(--fg)}
+.card .f{font-size:11px;color:var(--dim);margin-top:8px}
 .card .f .ok{color:var(--ok)}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);display:grid;place-items:center;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+
+/* expanded view */
+.modal{position:fixed;inset:0;background:rgba(8,8,10,.72);backdrop-filter:blur(6px);display:grid;place-items:center;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
 .modal.show{opacity:1;pointer-events:auto}
-.sheet{width:min(1040px,92vw);height:min(720px,86vh);background:#070707;border:1px solid #222;border-radius:14px;display:grid;grid-template-columns:230px minmax(0,1fr);overflow:hidden}
-.versions{border-right:1px solid var(--line);padding:22px 18px;overflow:auto}
-.ver{padding:10px 0;cursor:pointer;opacity:.45;border-bottom:1px solid var(--line)}
+.sheet{width:min(1040px,92vw);height:min(720px,86vh);background:var(--surface);border:1px solid var(--border);border-radius:18px;display:grid;grid-template-columns:230px minmax(0,1fr);overflow:hidden}
+.versions{border-right:1px solid var(--border);padding:22px 18px;overflow:auto}
+.ver{padding:10px 0;cursor:pointer;opacity:.5;border-bottom:1px solid var(--line)}
 .ver:hover,.ver.on{opacity:1}
-.ver .a{font-size:13px;font-weight:400}
+.ver .a{font-size:13px;font-weight:500}
 .ver .b{font-size:12px;color:var(--mute);margin-top:2px}
 .view{padding:26px 32px;display:flex;flex-direction:column;min-height:0}
 .view .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
 .view .doc{overflow:auto;min-height:0;flex:1}
-.view .subj{font-size:30px}
-.view .body{font-size:17px}
-.pbtn{background:none;border:1px solid #2a2a2a;color:var(--fg);border-radius:999px;font:400 13px var(--sans);padding:8px 16px;cursor:pointer}
-.pbtn:hover{border-color:#666}
-.close{background:none;border:none;color:var(--mute);font:300 26px var(--sans);cursor:pointer;margin-left:14px}
-.promptbox{display:none;margin-top:16px;border-top:1px solid var(--line);padding-top:14px;font:400 12px/1.6 ui-monospace,Menlo,monospace;color:var(--mute);white-space:pre-wrap;max-height:240px;overflow:auto}
+.pbtn{background:none;border:1px solid var(--border);color:var(--fg);border-radius:10px;font-size:13px;padding:8px 14px;cursor:pointer}
+.pbtn:hover{border-color:var(--mute)}
+.close{background:none;border:none;color:var(--mute);font-size:26px;cursor:pointer;margin-left:14px}
+.promptbox{display:none;margin-top:16px;border-top:1px solid var(--border);padding-top:14px;font:400 12px/1.6 ui-monospace,Menlo,monospace;color:var(--mute);white-space:pre-wrap}
 .promptbox.show{display:block}
 .promptbox b{color:var(--fg);font-weight:500}
-.vfoot{display:flex;gap:18px;font-size:12px;font-weight:400;color:var(--mute);border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
-.vfoot b{color:var(--fg);font-weight:400}
-.group{margin-bottom:22px}
-.lead{padding:14px 0;cursor:pointer;opacity:.35;transition:opacity .2s;display:flex;justify-content:space-between;align-items:baseline}
-.lead:hover,.lead.on{opacity:1}
-.lead .n{font-size:16px;font-weight:400}
-.lead .t{font-size:13px;color:var(--mute);margin-top:3px}
-.lead .st{font-size:12px;font-weight:400;color:var(--mute)}
-.lead .st.approved{color:var(--ok)}
-.compose{display:flex;flex-direction:column;min-height:0;max-width:780px}
-.field{position:relative;border-bottom:1px solid #2a2a2a;padding:10px 0;transition:border-color .2s}
-.field:focus-within{border-color:#666}
-.field input,.ghost{font-family:var(--sans);font-size:clamp(17px,2.4vh,20px);font-weight:300;width:100%;letter-spacing:0}
-.field input{background:transparent;border:none;outline:none;color:var(--fg);position:relative;z-index:1;padding:0}
-.ghost{position:absolute;left:0;top:10px;color:var(--dim);white-space:pre;pointer-events:none;overflow:hidden}
-.ghost .h{visibility:hidden}
-.hint{font-size:13px;font-weight:400;color:var(--dim);margin-top:10px}
-.status{font-size:13px;font-weight:400;color:var(--mute);height:18px;margin:clamp(14px,2.5vh,24px) 0}
-.status.err{color:var(--red)}
-.pulse{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--fg);margin-right:10px;vertical-align:1px;animation:pulse 1s infinite}
-@keyframes pulse{50%{opacity:.2}}
-.tabs{display:flex;gap:24px;min-height:24px;margin-bottom:clamp(12px,2.5vh,24px)}
-.tab{background:none;border:none;font-family:var(--sans);font-size:14px;font-weight:400;color:var(--mute);cursor:pointer;padding-bottom:6px;border-bottom:1px solid transparent}
-.tab.on{color:var(--fg);border-color:var(--fg)}
-#email{min-height:0;overflow:auto}
-.subj{font-size:clamp(24px,4.2vh,42px);font-weight:300;letter-spacing:-.02em;line-height:1.15;margin-bottom:clamp(14px,2.6vh,28px);min-height:1.15em;outline:none}
-.empty{color:var(--dim)}
-.body{font-size:clamp(16px,2.3vh,20px);line-height:1.7;color:#d8d8d8;white-space:pre-wrap;outline:none}
-.body[contenteditable="true"]:focus,.subj[contenteditable="true"]:focus{color:var(--fg)}
-.cur{animation:blink 1s steps(1) infinite;color:var(--fg)}
-@keyframes blink{50%{opacity:0}}
-.fx{border-bottom:1px dotted #666;cursor:help;transition:border-color .4s,background .2s}
-.fx.ok{border-bottom-color:var(--ok)}
-.fx.bad{border-bottom:1px dashed var(--red)}
-.fx:hover{background:rgba(127,224,184,.08)}
-.fx.bad:hover{background:rgba(255,90,78,.08)}
-.bottom{margin-top:auto;opacity:0;transition:opacity .3s;pointer-events:none;padding-top:16px}
-.bottom.show{opacity:1;pointer-events:auto}
-.foot{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:18px;border-top:1px solid var(--line)}
-.check{font-size:13px;font-weight:400;color:var(--ok)}
-.check.warn{color:var(--red)}
-.check button{background:none;border:none;color:var(--mute);font:inherit;cursor:pointer;margin-left:16px;text-decoration:underline;text-underline-offset:3px}
-.scores{font-size:13px;font-weight:400;color:var(--mute);margin-left:auto;margin-right:8px}
-.scores b{color:var(--fg);font-weight:400}
-.send{font-family:var(--sans);font-size:14px;font-weight:400;padding:12px 32px;border-radius:999px;border:none;background:var(--fg);color:var(--bg);cursor:pointer;white-space:nowrap}
-.send.done{background:none;color:var(--ok);border:1px solid #234;cursor:default}
-.details{max-height:0;overflow:hidden;transition:max-height .35s ease}
-.details.open{max-height:360px;overflow:auto}
-.details p{font-size:13px;color:var(--mute);padding:10px 0;border-top:1px solid var(--line)}
-.details s{color:var(--red)}
-.details span{font-size:12px;font-weight:400;color:var(--dim);margin-left:10px}
-.details .k{color:var(--fg)}
-.eng{display:flex;gap:14px;align-items:center;font-size:13px;color:var(--mute)}
-.eng input{width:90px;background:none;border:none;border-bottom:1px solid #2a2a2a;color:var(--fg);font:300 15px var(--sans);outline:none;padding:2px 0}
-.eng button{background:none;border:1px solid #333;color:var(--fg);border-radius:999px;padding:6px 14px;font:400 12px var(--sans);cursor:pointer}
-.fade{animation:fade .4s ease}
-@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-.tip{position:absolute;z-index:10;background:#0d0d0d;border:1px solid #2a2a2a;border-radius:8px;padding:12px 14px;width:290px;opacity:0;pointer-events:none;transition:opacity .15s}
+.vfoot{display:flex;gap:18px;font-size:12px;color:var(--mute);border-top:1px solid var(--border);padding-top:14px;margin-top:14px}
+.vfoot b{color:var(--fg);font-weight:500}
+.tip{position:absolute;z-index:30;background:#1F2025;border:1px solid var(--border);border-radius:10px;padding:12px 14px;width:290px;opacity:0;pointer-events:none;transition:opacity .15s}
 .tip.show{opacity:1}
-.tip .v{font-size:12px;font-weight:400;color:var(--ok)}
+.tip .v{font-size:12px;color:var(--ok)}
 .tip .v.wait{color:var(--mute)}
 .tip .v.bad{color:var(--red)}
 .tip .m{font-size:14px;line-height:1.5;margin:8px 0 6px}
-.tip .s{font-size:12px;font-weight:400;color:var(--mute)}
-.toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--fg);color:var(--bg);padding:10px 22px;border-radius:999px;font-size:13px;opacity:0;transition:.3s;pointer-events:none}
+.tip .s{font-size:12px;color:var(--mute)}
+.toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--fg);color:var(--bg);padding:10px 22px;border-radius:999px;font-size:13px;opacity:0;transition:.3s;pointer-events:none;z-index:40}
 .toast.show{opacity:1;transform:translateX(-50%)}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="brand">Shakespeare</div>
-    <div class="projects" id="projects"></div>
-    <nav><a href="/agents">Agents</a></nav>
+    <div class="brand">Shakespeare.</div>
+    <nav><a class="on" href="/">Workspace</a><a href="/agents">Agents</a></nav>
     <div class="label" id="run"></div>
   </header>
   <main>
     <div class="side">
+      <div class="cap">Projects</div>
+      <div class="projects" id="projects"></div>
+      <div class="cap">Content</div>
       <div id="leads"></div>
       <button class="plus" id="addBtn">+ Add</button>
       <div class="addform" id="addForm" hidden>
@@ -151,38 +181,57 @@ main{display:grid;grid-template-columns:230px minmax(0,1fr) 300px;gap:clamp(28px
         <input id="fNote" placeholder="Context (optional)">
         <div class="row"><button class="plus" id="fSave">Add</button><button class="plus" id="fCancel">Cancel</button></div>
       </div>
+      <div class="agentbox">
+        <div class="cap">Active agent</div>
+        <div class="nm" id="agName">None yet</div>
+        <div class="vr" id="agVer">Built by the factory on first use</div>
+        <div class="stt idle" id="agState"></div>
+      </div>
     </div>
     <div class="compose">
-      <div class="label" id="ctx" style="margin-bottom:8px"></div>
-      <div class="field">
-        <div class="ghost" id="ghost"></div>
-        <input id="intent" autocomplete="off" spellcheck="false">
+      <div class="crumb" id="crumb"></div>
+      <h1>What are we writing?</h1>
+      <div class="label" id="ctx"></div>
+      <div class="promptcard">
+        <div class="field">
+          <div class="ghost" id="ghost"></div>
+          <textarea id="intent" autocomplete="off" spellcheck="false" rows="2"></textarea>
+        </div>
+        <div class="cardfoot">
+          <div class="mem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><span id="memLabel">Company memory connected</span></div>
+          <button class="gen" id="gen">Generate ↑</button>
+        </div>
       </div>
-      <div class="hint">Tab to accept · Enter to write · ⌘ Enter to approve · ↑↓ to switch</div>
+      <div class="hint">Tab to accept the suggestion · Enter to generate · ⌘ Enter to approve · ↑↓ to switch</div>
       <div class="status" id="status"></div>
       <div class="tabs" id="tabs"></div>
-      <div id="email">
-        <div class="subj" id="subj"></div>
-        <div class="body" id="body"></div>
-      </div>
-      <div class="bottom" id="bottom">
-        <div class="details" id="details"></div>
-        <div class="foot">
-          <div class="check" id="check"></div>
-          <div class="scores" id="scores"></div>
-          <button class="send" id="send">Approve</button>
+      <div id="draftWrap" hidden>
+        <div class="drafthead"><span class="l">Winning draft</span><span class="r" id="passed"></span></div>
+        <div class="draftcard">
+          <div id="email">
+            <div class="subj" id="subj"></div>
+            <div class="body" id="body"></div>
+          </div>
+          <div class="bottom" id="bottom">
+            <div class="details" id="details"></div>
+            <div class="foot">
+              <div class="check" id="check"></div>
+              <div class="scores" id="scores"></div>
+              <button class="send" id="send">Approve ↗</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
     <div class="history">
-      <div class="label" style="margin-bottom:12px">Generated</div>
+      <div class="cap">Generated</div>
       <div id="cards"><div class="label" style="color:var(--dim)">Nothing yet in this project.</div></div>
     </div>
   </main>
 </div>
 <div class="modal" id="modal">
   <div class="sheet">
-    <div class="versions"><div class="label" style="margin-bottom:8px">Versions</div><div id="vers"></div></div>
+    <div class="versions"><div class="cap">Versions</div><div id="vers"></div></div>
     <div class="view">
       <div class="top"><div><div class="label" id="vMeta"></div></div>
         <div><button class="pbtn" id="vPrompt">Prompt</button><button class="pbtn" id="vOpen" style="margin-left:8px">Open in editor</button><button class="close" id="vClose">×</button></div></div>
@@ -246,15 +295,37 @@ function renderProjects() {
     await loadWS(); switchProject(WS.projects.length - 1);
   };
 }
+const ICON = {
+  email: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg>',
+  post: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17" cy="7" r=".9" fill="currentColor"/></svg>',
+  doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3.5h8l4 4V20.5H6z"/><path d="M9 12h6M9 16h6"/></svg>',
+};
 function renderLeads() {
   const lab = { idle: "", gen: "Writing", done: "Draft", approved: "Approved" };
-  const row = (l, i) => `<div class="lead ${i === L ? "on" : ""}" data-i="${i}"><div><div class="n">${esc(l.name)}</div><div class="t">${esc(l.title || "")}</div></div><span class="st ${stOf(i).status}">${lab[stOf(i).status]}</span></div>`;
-  const groups = [["Emails", "email"], ["Posts", "post"], ["Other", "doc"]];
-  $("leads").innerHTML = groups.map(([name, kind]) => {
-    const items = LEADS.map((l, i) => [l, i]).filter(([l]) => l.kind === kind);
-    return items.length ? `<div class="group"><div class="label" style="margin-bottom:8px">${name}</div>${items.map(([l, i]) => row(l, i)).join("")}</div>` : "";
-  }).join("") || `<div class="label" style="color:var(--dim);margin-bottom:14px">No items yet.</div>`;
+  $("leads").innerHTML = LEADS.map((l, i) => `<div class="lead ${i === L ? "on" : ""}" data-i="${i}">${ICON[l.kind] || ICON.doc}<div><div class="n">${esc(l.name)}</div><div class="t">${esc(l.title || "")}</div></div><span class="st ${stOf(i).status}">${lab[stOf(i).status]}</span></div>`).join("")
+    || `<div class="label" style="color:var(--dim);margin-bottom:8px">No items yet.</div>`;
   document.querySelectorAll(".lead").forEach((e) => (e.onclick = () => switchLead(+e.dataset.i)));
+}
+
+// ---------- active agent (sidebar) ----------
+let AGENTS = {}, AG = null;
+const SOCIAL_CH = ["instagram", "x", "twitter", "linkedin", "tiktok", "facebook", "threads", "social"];
+async function loadAgents() { try { AGENTS = await (await fetch("/api/agents")).json(); } catch (e) { AGENTS = {}; } }
+function guessAgent(lead) {
+  if (!lead) return null;
+  const names = Object.keys(AGENTS);
+  if (lead.kind === "post") return names.find((n) => SOCIAL_CH.includes((AGENTS[n].channel || "").toLowerCase())) || null;
+  if (lead.kind === "email") return names.find((n) => (AGENTS[n].channel || "").toLowerCase() === "email") || null;
+  return null;
+}
+function setAgent(name, state) {
+  if (name !== undefined) AG = name;
+  const a = AG && AGENTS[AG];
+  $("agName").textContent = a ? a.title : "None yet";
+  $("agVer").textContent = a ? `Version ${a.version}` : "Built by the factory on first use";
+  const st = $("agState");
+  st.className = "stt" + (state === "Ready" && a ? "" : " idle");
+  st.innerHTML = state && (a || state !== "Ready") ? `<span class="dot ${state === "Ready" ? "" : "busy"}"></span>${state}` : "";
 }
 async function loadWS() { WS = await (await fetch("/api/workspace")).json(); }
 function switchProject(i) {
@@ -287,20 +358,23 @@ $("fSave").onclick = async () => {
 function renderCompose() {
   if (!LEADS.length) return;
   const st = cur(), lead = LEADS[L], ready = st.status === "done" || st.status === "approved";
+  $("crumb").textContent = `${WS.projects[P].name} / ${lead.name}`;
   $("ctx").textContent = lead.note || lead.title || "";
   $("tabs").innerHTML = "";
+  $("draftWrap").hidden = !ready;
+  if (st.status !== "gen") setAgent(ready && st.result.agent ? st.result.agent : guessAgent(lead), "Ready");
   if (ready) {
     renderOption(st.result.options[st.A]);
     const editable = st.status === "done" ? "true" : "false";
     $("body").contentEditable = editable; $("subj").contentEditable = editable;
   } else if (st.status === "idle") {
-    $("subj").innerHTML = `<span class="empty">${PLACE[lead.kind] || PLACE.doc}</span>`;
+    $("subj").innerHTML = ""; $("intent").placeholder = PLACE[lead.kind] || PLACE.doc;
     $("body").innerHTML = ""; $("body").contentEditable = "false"; $("subj").contentEditable = "false";
   }
   $("bottom").classList.toggle("show", ready);
   $("details").classList.remove("open");
   if (ready) renderFoot();
-  const sb = $("send"); sb.textContent = st.status === "approved" ? "Approved ✓" : "Approve"; sb.classList.toggle("done", st.status === "approved");
+  const sb = $("send"); sb.textContent = st.status === "approved" ? "Approved ✓" : "Approve ↗"; sb.classList.toggle("done", st.status === "approved");
 }
 function renderFoot() {
   const st = cur(), r = st.result, opt = r.options[st.A];
@@ -312,7 +386,9 @@ function renderFoot() {
   $("more").onclick = () => { const d = $("details"); d.classList.toggle("open"); $("more").textContent = d.classList.contains("open") ? "Hide" : "Tests"; };
   const wb = st.wb ? `<b>${st.wb.score}</b>/10` : "…";
   const npass = (r.tests || []).filter((t) => t.passed).length;
-  $("scores").innerHTML = `<b>${npass}/${(r.tests || []).length}</b> tests · <b>${r.drafts_total}</b> drafts competed · Slop <b>${r.slop}</b> · WritingBench ${wb}`;
+  const ntests = (r.tests || []).length, pe = $("passed");
+  pe.textContent = ntests ? `${npass}/${ntests} tests passed` : ""; pe.className = "r" + (npass === ntests ? "" : " warn");
+  $("scores").innerHTML = `${r.drafts_total} drafts evaluated · Slop <b>${r.slop}</b> · WritingBench ${wb}`;
   if (st.status === "approved" && r.signal === "engagement") {
     $("scores").innerHTML = `<span class="eng">Impressions <input id="imp" type="number" placeholder="1200"> Likes <input id="lk" type="number" placeholder="48"> <button id="logEng">Log</button></span>`;
     $("logEng").onclick = logEngagement;
@@ -357,7 +433,8 @@ function onEvent(ev, st, first) {
   const d = ev.data || {};
   switch (ev.station) {
     case "lead": say(ev.title.startsWith("Read") ? `Reading ${first}'s CRM record` : ev.title); break;
-    case "router": say(d.new ? "No agent for this yet · the software factory is building one" : `Using agent: ${ev.title.replace("Agent found: ", "")}`); break;
+    case "router": if (d.new) setAgent(null, "Building"); else { setAgent(d.agent, "Writing"); }
+      say(d.new ? "No agent for this yet · the software factory is building one" : `Using agent: ${ev.title.replace("Agent found: ", "")}`); break;
     case "spec": if (ev.status === "done") say(`Factory · spec: ${d.spec.title}`); break;
     case "build": if (ev.status === "start") say(`Factory · build${/attempt (\d)/.test(ev.title) && RegExp.$1 !== "1" ? " (attempt " + RegExp.$1 + ")" : ""}`); break;
     case "review":
@@ -371,7 +448,7 @@ function onEvent(ev, st, first) {
       if (ev.status === "fail") say(`Factory · test failed (slop ${d.slop}), rebuilding with notes`);
       if (ev.status === "done") say(`Factory · test passed: slop ${d.slop}, ${d.unsupported_claims} unsupported claims`);
       break;
-    case "deploy": say(`Factory · deployed ${d.title} v${d.version}`); break;
+    case "deploy": say(`Factory · deployed ${d.title} v${d.version}`); AGENTS[d.name] = { ...(AGENTS[d.name] || {}), ...d }; setAgent(d.name, "Writing"); break;
     case "memory": say(`Pulling ${(d.facts || []).length} facts from ${String(d.backend).startsWith("gbrain") ? "GBrain" : "memory"}`); say(`Writing on ${writerName()}`); break;
     case "criteria": say("WritingBench: 5 test criteria written for this request"); break;
     case "round": {
@@ -381,7 +458,7 @@ function onEvent(ev, st, first) {
       say(d.passed ? `Draft ${d.champion} passed all 6 tests` : `Draft ${d.champion} still fails ${d.failing.join(", ") || "WritingBench"} · next round`);
       break;
     }
-    case "result": st.pending = d; break;
+    case "result": st.pending = d; loadAgents().then(() => setAgent(d.agent, "Ready")); break;
     case "writingbench": st.wb = d.ours; if (st.result && cur() === st) renderFoot(); loadHistory(); break;
   }
 }
@@ -395,7 +472,7 @@ async function generate() {
   Object.assign(st, { status: "gen", A: 0, result: null, wb: null, pending: null });
   const run = ++RUN, first = lead.name.split(" ")[0];
   updateGhost(); renderLeads();
-  $("tabs").innerHTML = ""; $("subj").textContent = ""; $("body").innerHTML = ""; $("bottom").classList.remove("show");
+  $("tabs").innerHTML = ""; $("subj").textContent = ""; $("body").innerHTML = ""; $("bottom").classList.remove("show"); $("draftWrap").hidden = true;
   const { run_id } = await post("/api/ask", { request: intent, lead: lead.id });
   let since = 0, ended = false, failed = null;
   while (!ended) {
@@ -415,7 +492,7 @@ async function generate() {
 async function reveal(st, run) {
   if (!st.pending || st.result) return;
   const r = st.pending, opt = r.options[0];
-  setStatus("Writing");
+  setStatus("Writing"); $("passed").textContent = ""; $("draftWrap").hidden = false;
   if (opt.subject && !(await type($("subj"), opt.subject, run))) return;
   if (!(await type($("body"), opt.body, run))) return;
   const spans = opt.spans || [], shown = new Set();
@@ -427,6 +504,7 @@ async function reveal(st, run) {
   setStatus("");
   st.result = r; st.status = "done";
   renderLeads(); renderCompose();
+  $("bottom").scrollIntoView({ behavior: "smooth", block: "end" });
 }
 
 // ---------- learning ----------
@@ -520,6 +598,7 @@ document.addEventListener("keydown", (e) => {
   else if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); approve(); }
 });
 $("send").onclick = approve;
+$("gen").onclick = generate;
 
 const tip = $("tip");
 document.addEventListener("mouseover", (e) => {
@@ -544,6 +623,8 @@ tip.style.zIndex = 30;
   STATUS = await (await fetch("/api/status")).json();
   const local = STATUS.writer_base_url && STATUS.writer_base_url !== "openai";
   $("run").innerHTML = STATUS.mock ? `<span class="dot mock"></span>Mock mode` : `<span class="dot"></span>${local ? "Running locally" : "Live"}`;
+  $("memLabel").textContent = STATUS.memory === "gbrain" ? "Company memory connected · GBrain" : "Company memory connected";
+  await loadAgents();
   await loadWS();
   switchProject(0);
   $("intent").focus();

@@ -175,7 +175,7 @@ function renderCompose() {
   const st = S[L], lead = LEADS[L], ready = st.status === "done" || st.status === "approved";
   $("ctx").textContent = lead.note;
   $("tabs").innerHTML = ready && st.result.options.length > 1
-    ? st.result.options.map((_, i) => `<button class="tab ${i === st.A ? "on" : ""}" data-i="${i}">${i === 0 ? "Best" : "Option " + (i + 1)}</button>`).join("") : "";
+    ? st.result.options.map((_, i) => `<button class="tab ${i === st.A ? "on" : ""}" data-i="${i}">${esc(st.result.options[i].label || "Option " + (i + 1))}</button>`).join("") : "";
   document.querySelectorAll(".tab").forEach((e) => (e.onclick = () => { st.A = +e.dataset.i; renderCompose(); fade(); }));
   if (ready) {
     renderOption(st.result.options[st.A]);
@@ -196,24 +196,19 @@ function renderFoot() {
   const facts = (opt.spans || []).filter((s) => s.verified).length;
   const chk = $("check");
   chk.className = "check" + (bad ? " warn" : "");
-  chk.innerHTML = (bad ? `● ${bad} claim${bad > 1 ? "s" : ""} not found in memory` : `● Checked · ${facts} facts sourced`) + `<button id="more">Details</button>`;
-  $("more").onclick = () => { const d = $("details"); d.classList.toggle("open"); $("more").textContent = d.classList.contains("open") ? "Hide" : "Details"; };
+  chk.innerHTML = (bad ? `● ${bad} claim${bad > 1 ? "s" : ""} not found in memory` : `● Checked · ${facts} facts sourced`) + `<button id="more">Tests</button>`;
+  $("more").onclick = () => { const d = $("details"); d.classList.toggle("open"); $("more").textContent = d.classList.contains("open") ? "Hide" : "Tests"; };
   const wb = st.wb ? `<b>${st.wb.score}</b>/10` : "…";
-  $("scores").innerHTML = `Slop <b>${r.slop}</b> · WritingBench ${wb}`;
+  const npass = (r.tests || []).filter((t) => t.passed).length;
+  $("scores").innerHTML = `<b>${npass}/${(r.tests || []).length}</b> tests · attempt <b>${r.attempt}</b> · Slop <b>${r.slop}</b> · WritingBench ${wb}`;
   if (st.status === "approved" && st.result.signal === "engagement") {
     $("scores").innerHTML = `<span class="eng">Impressions <input id="imp" type="number" placeholder="1200"> Likes <input id="lk" type="number" placeholder="48"> <button id="logEng">Log</button></span>`;
     $("logEng").onclick = logEngagement;
   }
-  const g = st.gate || { written: 0, passed: 0, rejected: [] };
-  const strike = (t, hits) => {
-    let out = "", p = 0;
-    for (const h of [...(hits || [])].sort((a, b) => a.start - b.start)) { if (h.start < p) continue; out += esc(t.slice(p, h.start)) + "<s>" + esc(t.slice(h.start, h.end)) + "</s>"; p = h.end; }
-    return out + esc(t.slice(p));
-  };
-  const snip = (t) => t.length > 140 ? t.slice(0, 140) + "…" : t;
-  let html = `<p class="k">${g.written} drafts written · ${g.passed} passed · ${g.rejected.length} rejected${st.cleaned ? " · best draft cleaned once" : ""}</p>`;
-  html += g.rejected.map((x) => `<p>${strike(snip(x.text), (x.hits || []).filter((h) => h.end <= 140))}<span>${esc(x.reason)}</span></p>`).join("");
-  html += `<p class="k">Slop ${r.slop}<span>EQ-Bench slop-score formula · 0 is clean</span></p>`;
+  const mark = (t) => (t.passed ? "✓" : t.skipped ? "–" : "✕");
+  let html = `<p class="k">${r.passed ? "Passed all tests" : "Best of " + r.attempts.length + " attempts · did not pass every test"} on attempt ${r.attempt} of ${r.attempts.length}</p>`;
+  html += (r.tests || []).map((t) => `<p>${mark(t)} ${esc(t.name)}<span>${esc(t.detail)}</span></p>`).join("");
+  html += `<p class="k">Attempts</p>` + r.attempts.map((a) => `<p>Attempt ${a.n} · ${a.tests.filter((t) => t.passed).length}/${a.tests.length} tests<span>${a.tests.filter((t) => !t.passed && !t.skipped).map((t) => t.name).join(", ") || "all passed"} · slop ${a.slop}</span></p>`).join("");
   if (st.wb) html += `<p class="k">WritingBench ${st.wb.score}/10<span>5 criteria written for this request · judge ${esc(st.wb.judge)}</span></p>` +
     st.wb.criteria.map((c) => `<p>${esc(c.name)}<span>${c.score}/10</span></p>`).join("");
   html += `<p>${esc(r.title)} v${r.version}<span>learns from ${r.signal === "engagement" ? "engagement" : "your edits"}</span></p>`;
@@ -259,9 +254,13 @@ function onEvent(ev, st, first) {
       if (ev.status === "done") say(`Factory · test passed: slop ${d.slop} vs plain model ${d.baseline_slop}`);
       break;
     case "deploy": say(`Factory · deployed ${d.title} v${d.version}`); break;
-    case "memory": say(`Pulling ${(d.facts || []).length} facts from ${String(d.backend).startsWith("gbrain") ? "GBrain" : "memory"}`); say(`Writing drafts on ${writerName()}`); break;
-    case "gate": st.gate = d; say(ev.title); break;
-    case "cleanup": if ((d.problems || []).length) { st.cleaned = true; say(`Cleanup pass: slop ${d.before.slop} → ${d.after.slop}`); } break;
+    case "memory": say(`Pulling ${(d.facts || []).length} facts from ${String(d.backend).startsWith("gbrain") ? "GBrain" : "memory"}`); say(`Writing on ${writerName()}`); break;
+    case "criteria": say("WritingBench: 5 test criteria written for this request"); break;
+    case "attempt": {
+      const failing = d.tests.filter((t) => !t.passed && !t.skipped).map((t) => t.name);
+      say(d.passed ? `Attempt ${d.n} of ${d.max} · all 6 tests passed` : `Attempt ${d.n} of ${d.max} · failed ${failing.join(", ") || "writingbench"} · iterating`);
+      break;
+    }
     case "result": st.pending = d; break;
     case "writingbench": st.wb = d.ours; if (st.status !== "gen" && LEADS.indexOf(LEADS[L]) >= 0 && S[L] === st) renderFoot(); break;
   }
@@ -271,7 +270,7 @@ async function generate() {
   if (st.status === "gen") return;
   const intent = $("intent").value.trim() || lead.suggest;
   $("intent").value = intent; st.intent = intent;
-  Object.assign(st, { status: "gen", A: 0, result: null, gate: null, wb: null, cleaned: false, pending: null });
+  Object.assign(st, { status: "gen", A: 0, result: null, wb: null, pending: null });
   const run = ++RUN, first = lead.name.split(" ")[0];
   updateGhost(); renderLeads();
   $("tabs").innerHTML = ""; $("subj").textContent = ""; $("body").innerHTML = ""; $("bottom").classList.remove("show");

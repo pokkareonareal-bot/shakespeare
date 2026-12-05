@@ -73,8 +73,8 @@ Learning signal per agent: `engagement` if the spec's channel is social (instagr
 | `run` | start / end / fail | `{mock}` |
 | `factory` | start / end / fail | factory run inside an ask (does not end the run) |
 | `router` | done | `{agent, new}` |
-| `write` | done | `{drafts: [{text, slop, hits, unsupported, violations}]}` |
-| `cleanup` | done | `{before, after, problems}` |
+| `criteria` | done | `{criteria}` WritingBench criteria for this request |
+| `attempt` | done / fail | `{n, max, passed, tests, slop, text, hits}` one per iteration |
 | `compare` | done | `{ours, baseline, brief}` |
 | `result` | done | the ask result |
 | `spec` | start / done | `{spec}` |

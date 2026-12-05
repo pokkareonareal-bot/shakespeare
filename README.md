@@ -10,7 +10,7 @@ YC Requests for Startups (Winter 2027): **LLMs That Write Well** · **Own Your I
 2. **Route**: the router finds the agent for that kind of writing.
 3. **Deploy if needed**: the software factory builds a new agent: spec → build → test against a plain model → deploy. Failed tests go back to build with notes.
 4. **Write**: the agent writes from facts in company memory (GBrain), each with a source and a date.
-5. **Clean once**: one cleanup pass removes slop, unsupported claims and broken brand rules.
+5. **Test and iterate (the text factory)**: every draft runs a 6-test suite, like code in CI. Failing tests become notes and the agent rewrites, up to 6 attempts; every third attempt starts fresh to escape dead ends. It stops at the first draft that passes all 6; otherwise you get the best attempt and see which tests failed.
 6. **Learn**: captions log engagement; emails save the writer's edits as "edited beats draft" pairs. Both feed LoRA training with DPO, gated by an eval that promotes or rolls back.
 
 ## Software lifecycle stages automated
@@ -21,6 +21,7 @@ YC Requests for Startups (Winter 2027): **LLMs That Write Well** · **Own Your I
 | 3. Code generation | Build agent generates the agent (prompt template + config) and rebuilds from test notes | Real |
 | 4. Testing & QA | Test: EQ-Bench slop score, claim check against company memory, brand rules; must beat a plain model | Real |
 | 6. Deployment | Deploy agent registers the agent; the router and API can call it | Real |
+| 3–4, per request | Text factory: generate → 6 tests → notes → rewrite, up to 6 attempts | Real |
 | 7–8. Operations & maintenance | Engagement + writer edits captured → preference pairs → LoRA (DPO) → eval gate → promote or roll back | Capture and pair-building real; **training not run today; adapter history simulated** |
 
 ## Run it
@@ -59,6 +60,17 @@ The writer slot speaks the OpenAI API, so a local model is a config change (e.g.
 - **Not run today:** LoRA + DPO training (`training/train_lora_dpo.py`, needs a GPU).
 - **Simulated, labeled in the UI:** adapter history (`training/adapters.json`) and `training/outcomes_simulated.jsonl`.
 - **Demo brand:** Tidepool Roasters is fictional.
+
+## The test suite (`qa/suite.py`)
+
+| Test | Passes when | Source |
+|---|---|---|
+| Brand rules | no banned words, within length, no "!", no emoji | agent spec |
+| Facts | 0 claims that company memory doesn't back | claim check (numbers + model) |
+| Slop | slop score ≤ the spec's bar (default 10) | EQ-Bench slop-score formula |
+| AI tells | no "I hope this...", "In today's...", "Let's dive in", em-dash pileups, hype phrases | our list |
+| Readability | Flesch reading ease ≥ 50 | Flesch (1948) |
+| WritingBench | mean of 5 request-specific criteria ≥ 7/10 | WritingBench (runs only once the cheap 5 pass) |
 
 ## The benchmarks
 

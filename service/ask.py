@@ -24,7 +24,7 @@ from concurrent.futures import ThreadPoolExecutor
 from core import config, llm, memory, registry, runtime
 from core.events import emit, new_run
 from factory.pipeline import hire
-from qa import claims, rules, slop, writingbench
+from qa import claims, rules, slop, suite, writingbench
 
 from .spans import fact_spans
 
@@ -122,6 +122,56 @@ def _reason(d: dict) -> str:
     return "Slop: " + ", ".join(sorted({h["text"] for h in d["hits"]})[:3])
 
 
+MAX_ATTEMPTS = 6
+
+
+def _rewrite(messages: list[dict], prev: str, notes: list[str], fresh: bool) -> str:
+    """Next attempt: revise the best draft with the failing tests as notes,
+    or (every third attempt) start fresh with the notes, to escape a dead end."""
+    if config.MOCK:
+        from core.mock import DRAFTS, _kind
+        return DRAFTS[_kind(messages[0]["content"])]["clean"][0]
+    fix = "\n".join(f"- {n}" for n in notes)
+    if fresh:
+        msgs = messages[:-1] + [{"role": "user", "content": messages[-1]["content"] +
+                                 f"\n\nEarlier drafts failed these tests. Avoid all of this:\n{fix}"}]
+        return llm.chat(msgs, role="write", writer=True, temperature=0.95)
+    return llm.chat(messages + [
+        {"role": "assistant", "content": prev},
+        {"role": "user", "content": f"This draft failed these tests:\n{fix}\n\nRewrite it so it passes all of them. "
+                                    "Keep every fact and what already works. Output only the text."}],
+        role="write", writer=True, temperature=0.6)
+
+
+def text_factory(name: str, module: dict, request: str, run_id: str, extra_facts, max_attempts: int = MAX_ATTEMPTS):
+    """Generate -> test -> iterate, like CI for text. Stops at the first attempt
+    that passes all tests; otherwise returns the best of max_attempts."""
+    spec = module["spec"]
+    first = runtime.run_module(name, request, n=1, run_id=run_id, extra_facts=extra_facts)
+    messages, facts = first["messages"], first["facts"]
+    crit = writingbench.criteria_for(request)
+    emit(run_id, "criteria", "done", "WritingBench criteria for this request", data={"criteria": crit})
+    text, attempts, best = first["drafts"][0], [], None
+    if config.MOCK:  # mock: start from a sloppy draft so the loop is visible
+        from core.mock import DRAFTS, _kind
+        text = DRAFTS[_kind(messages[0]["content"])]["rough"][0]
+    for k in range(1, max_attempts + 1):
+        if k > 1:
+            text = _rewrite(messages, best["text"], suite.notes(attempts[-1]), fresh=(k % 3 == 1))
+        res = {**suite.run(text, facts, spec, request, crit), "n": k}
+        attempts.append(res)
+        if best is None or suite.rank(res) < suite.rank(best):
+            best = res
+        failing = [t["name"] for t in res["tests"] if not t["passed"]]
+        emit(run_id, "attempt", "done" if res["passed"] else "fail",
+             f"Attempt {k}/{max_attempts}: " + ("all tests passed" if res["passed"] else "failed " + ", ".join(failing)),
+             data={"n": k, "max": max_attempts, "passed": res["passed"], "tests": res["tests"],
+                   "slop": res["slop"], "text": res["text"], "hits": res["hits"]})
+        if res["passed"]:
+            break
+    return best, attempts, facts, crit
+
+
 def ask(request: str, run_id: str | None = None, compare: bool = False, lead_id: str | None = None,
         wb: bool = True) -> dict:
     lead = next((l for l in leads() if l["id"] == lead_id), None)
@@ -147,47 +197,32 @@ def ask(request: str, run_id: str | None = None, compare: bool = False, lead_id:
 
         entry, module = reg[name], registry.load_module(name)
         spec = module["spec"]
-        out = runtime.run_module(name, request, run_id=run_id, extra_facts=lead_facts)
-        facts = out["facts"]
-        drafts = sorted((judge(d, facts, spec) for d in out["drafts"]),
-                        key=lambda d: (len(d["violations"]) + len(d["unsupported"]), d["slop"]))
-        best = drafts[0]
-        emit(run_id, "write", "done", f"{len(drafts)} drafts written, best slop {best['slop']}",
-             data={"drafts": drafts, "writer": config.WRITER_MODEL,
-                   "local": bool(config.WRITER_BASE_URL)})
-        passed = [d for d in drafts if not _needs_cleanup(d)]
-        rejected = [{"text": d["text"], "hits": d["hits"], "reason": _reason(d)} for d in drafts if _needs_cleanup(d)]
-        emit(run_id, "gate", "done", f"Quality gate: {len(passed)} passed, {len(rejected)} rejected",
-             data={"written": len(drafts), "passed": len(passed), "rejected": rejected})
+        best, attempts, facts, crit = text_factory(name, module, request, run_id, lead_facts)
 
-        final, problems = best, []
-        if _needs_cleanup(best):
-            final, problems = cleanup_once(out["messages"], best, spec, facts)
-        emit(run_id, "cleanup", "done",
-             f"slop {best['slop']} -> {final['slop']}" if problems else "Nothing to clean",
-             data={"before": best, "after": final, "problems": problems})
-
-        texts = [final["text"]] + [d["text"] for d in passed if d["text"] != best["text"]][:2]
-        with ThreadPoolExecutor(max_workers=3) as ex:
+        first = attempts[0]
+        texts = [best["text"]] + ([first["text"]] if first["text"] != best["text"] else [])
+        with ThreadPoolExecutor(max_workers=2) as ex:
             all_spans = list(ex.map(lambda t: fact_spans(t, facts), texts))
-        options = [{"text": t, **split_subject(t), "spans": sp} for t, sp in zip(texts, all_spans)]
+        labels = ["Final" if best["passed"] else "Best attempt", "First attempt"]
+        options = [{"text": t, **split_subject(t), "spans": sp, "label": lb}
+                   for t, sp, lb in zip(texts, all_spans, labels)]
         result = {"run_id": run_id, "ok": True, "agent": name, "title": entry.get("title"),
                   "version": entry.get("version"), "signal": learning_signal(spec), "brief": request,
-                  "lead": lead, "text": final["text"], "slop": final["slop"], "hits": final["hits"],
-                  "unsupported": final["unsupported"], "violations": final["violations"],
+                  "lead": lead, "text": best["text"], "slop": best["slop"], "hits": best["hits"],
+                  "unsupported": best["unsupported"], "violations": best["violations"],
+                  "tests": best["tests"], "passed": best["passed"], "attempt": best["n"],
+                  "attempts": [{k: a[k] for k in ("n", "passed", "failed", "slop", "tests", "text")} for a in attempts],
                   "options": options, "facts": [f.__dict__ for f in facts]}
         if compare:
-            base = judge(runtime.run_baseline(spec, request, facts), facts, spec)
+            base = suite.run(runtime.run_baseline(spec, request, facts), facts, spec, request, crit, with_wb=False)
             result["baseline"] = base
-            emit(run_id, "compare", "done", f"plain model slop {base['slop']} vs ours {final['slop']}",
-                 data={"ours": final, "baseline": base, "brief": request})
+            emit(run_id, "compare", "done", f"plain model slop {base['slop']} vs ours {best['slop']}",
+                 data={"ours": best, "baseline": base, "brief": request})
         emit(run_id, "result", "done", "Result ready", data=result)
         if wb:
-            crit = writingbench.criteria_for(request)
-            jobs = {"ours": final["text"]}
+            wbres = {"ours": best["writingbench"] or writingbench.evaluate(request, best["text"], crit)}
             if compare:
-                jobs["baseline"] = result["baseline"]["text"]
-            wbres = {k: writingbench.evaluate(request, t, crit) for k, t in jobs.items()}
+                wbres["baseline"] = writingbench.evaluate(request, result["baseline"]["text"], crit)
             result["writingbench"] = wbres
             emit(run_id, "writingbench", "done",
                  " · ".join(f"{k} {v['score']}/10" for k, v in wbres.items()), data=wbres)

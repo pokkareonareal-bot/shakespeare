@@ -13,6 +13,56 @@ YC Requests for Startups (Winter 2027): **LLMs That Write Well** · **Own Your I
 5. **Drafts compete (the text factory)**: round 1 writes 3 drafts; each runs the test suite, like code in CI, and they go head-to-head (fewer failing tests wins; ties go to a pairwise judge on this request's WritingBench criteria). Each later round, two challengers try to beat the champion: a rewrite built from its failing tests and a fresh draft that avoids them. Up to 6 rounds; it stops when the champion passes all 6 tests, otherwise you get the champion and see which tests it fails.
 6. **Learn**: captions log engagement; emails save the writer's edits as "edited beats draft" pairs. Both feed LoRA training with DPO, gated by an eval that promotes or rolls back.
 
+## Architecture
+
+```mermaid
+flowchart TD
+  REQ["Request: what should this email or post do?"] --> ROUTER["Router"]
+  ROUTER -->|"agent exists"| AGENT["Writing agent: prompt + LoRA adapter slot"]
+  ROUTER -->|"no agent yet"| SPEC
+
+  subgraph FACTORY["Software factory: builds new agents"]
+    SPEC["1 Spec"] --> BUILD["3 Build"] --> REVIEW["5 Review + security"] --> TEST["4 Test"] --> DEPLOY["6 Deploy"]
+    TEST -.->|"fail: notes"| BUILD
+    REVIEW -.->|"fail: notes"| BUILD
+  end
+  DEPLOY --> AGENT
+
+  MEMORY[("Company memory: GBrain, facts with source and date")] --> AGENT
+  AGENT --> DRAFTS
+
+  subgraph TEXT["Text factory: runs on every request"]
+    DRAFTS["3 drafts"] --> SUITE["6 tests: brand rules, facts, slop, AI tells, readability, WritingBench"]
+    SUITE --> MATCH["Head-to-head"] --> CHAMP["Champion"]
+    CHAMP -.->|"fails a test: rewrite, up to 6 rounds"| DRAFTS
+  end
+  MEMORY -.->|"claim check"| SUITE
+  CHAMP --> APPROVE["Writer edits and approves"]
+
+  subgraph LEARN["Self-improvement loop"]
+    SIGNALS["Signals: engagement on posts, writer edits on emails"]
+    SIGNALS --> EXAMPLES["Best posts and edits become examples in the next prompt (works today)"]
+    SIGNALS --> PAIRS["DPO pairs, weighted by engagement evidence"]
+    PAIRS --> LORA["LoRA training with DPO (needs a GPU, not run today)"]
+    LORA --> GATE["Eval gate: slop, claims, diversity, voice"]
+    GATE -.->|"roll back"| LORA
+  end
+  APPROVE --> SIGNALS
+  EXAMPLES --> AGENT
+  GATE -->|"promote new adapter"| AGENT
+```
+
+| Part | Code |
+|---|---|
+| Router, text factory, learning signals | `service/ask.py` |
+| Software factory: spec, build, review, test, deploy | `factory/` (`pipeline.py` runs the line), `qa/audition.py` |
+| Company memory (GBrain or JSON) | `core/memory.py`, `data/brand/` |
+| The 6 tests, head-to-head judge | `qa/suite.py`, `qa/slop.py`, `qa/claims.py`, `qa/writingbench.py`, `qa/arena.py` |
+| Examples from engagement and edits, weighted pairs | `core/learning.py` |
+| LoRA + DPO training, eval gate, one-command cycle | `training/train_lora_dpo.py`, `training/eval_gate.py`, `training/cycle.py` |
+| The LoRA slot in each agent | `adapter` in `modules/<agent>/config.json`; writer endpoint in `.env` (`WRITER_BASE_URL`, `WRITER_MODEL`) |
+| Agents written by the factory | `modules/` |
+
 ## Software lifecycle stages automated
 
 | Stage | Station | Status |

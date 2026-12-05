@@ -1,0 +1,43 @@
+{
+  "module": "cold-sales-email",
+  "metric": "positive reply rate",
+  "simulated": true,
+  "note": "SIMULATED history to show the loop. Real entries are appended by training/eval_gate.py.",
+  "versions": [
+    {
+      "version": "v0",
+      "status": "baseline",
+      "outcome_rate": 0.041,
+      "note": "prompt only (from the factory)",
+      "simulated": true
+    },
+    {
+      "version": "v1",
+      "status": "promoted",
+      "outcome_rate": 0.049,
+      "note": "LoRA r16 \u00b7 412 pairs",
+      "simulated": true
+    },
+    {
+      "version": "v2",
+      "status": "promoted",
+      "outcome_rate": 0.052,
+      "note": "LoRA r16 \u00b7 655 pairs",
+      "simulated": true
+    },
+    {
+      "version": "v3",
+      "status": "rolled_back",
+      "outcome_rate": 0.038,
+      "note": "diversity fell 22%",
+      "simulated": true
+    },
+    {
+      "version": "v4",
+      "status": "promoted",
+      "outcome_rate": 0.056,
+      "note": "diversity penalty added",
+      "simulated": true
+    }
+  ]
+}

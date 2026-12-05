@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shakespeare · architecture</title>
+<style>
+  :root { --bg:#0d0e12; --card:#16181f; --card2:#1c1f28; --line:#2a2e3a; --text:#ece8e1; --muted:#8d919c;
+          --gold:#e3b55b; --green:#52c48b; --red:#ff6f6f; --blue:#7aa7ff; --orange:#ffb27a;
+          --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+          --sans:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text); font:15px/1.4 var(--sans); overflow:hidden; }
+  #wrap { position:absolute; inset:0; display:grid; place-items:center; }
+  #canvas { position:relative; width:1400px; height:860px; transform-origin:center; }
+  .title { position:absolute; left:40px; top:6px; font:600 30px var(--serif); }
+  .title small { display:block; font:15px var(--sans); color:var(--muted); margin-top:4px; }
+  .el { position:absolute; opacity:0; transform:translateY(10px); transition:opacity .6s ease, transform .6s ease, box-shadow .6s, border-color .6s; }
+  .el.on { opacity:1; transform:none; }
+  .el.dim { opacity:.55; }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; }
+  .box.focus { border-color:var(--gold); box-shadow:0 0 30px rgba(227,181,91,.28); }
+  .box h4 { margin:0 0 4px; font:600 18px var(--serif); }
+  .box p { margin:0; color:var(--muted); font-size:13px; }
+  .tag { display:inline-block; font:700 10.5px var(--sans); letter-spacing:.07em; text-transform:uppercase; color:var(--muted); margin-bottom:4px; }
+  .tag.gold { color:var(--gold); }
+  .tag.blue { color:var(--blue); }
+  .tag.orange { color:var(--orange); }
+  .chairs { display:flex; flex-direction:column; gap:8px; margin-top:8px; }
+  .mini { border:1px solid var(--line); border-radius:10px; padding:7px 10px; background:var(--card2); font-size:13px; display:flex; justify-content:space-between; }
+  .mini span { color:var(--muted); font-size:11.5px; }
+  .mini.new { border-style:dashed; color:var(--muted); }
+  .checks { margin:6px 0 0; padding:0; list-style:none; font-size:13px; }
+  .checks li { padding:2px 0; color:var(--text); }
+  .checks li::before { content:"✓ "; color:var(--green); }
+  .facts { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px; }
+  .fact { font-size:11.5px; background:rgba(227,181,91,.1); border-left:3px solid var(--gold); padding:4px 7px; border-radius:4px; color:var(--text); }
+  .fact i { color:var(--gold); font-style:normal; }
+  .panel { border:1px dashed #5b4a2a; border-radius:16px; background:rgba(227,181,91,.03); }
+  .panel.factory { border-color:#2f4466; background:rgba(122,167,255,.03); }
+  .panel-label { position:absolute; font:600 15px var(--serif); }
+  .badge { position:absolute; font:700 10.5px var(--sans); letter-spacing:.06em; padding:3px 9px; border-radius:99px; border:1px solid var(--orange); color:var(--orange); background:var(--bg); }
+  svg#arrows { position:absolute; inset:0; overflow:visible; pointer-events:none; }
+  svg#arrows path { fill:none; stroke:#5d6372; stroke-width:2; opacity:0; transition:opacity .6s; }
+  svg#arrows path.on { opacity:1; }
+  svg#arrows path.focus { stroke:var(--gold); }
+  svg#arrows path.dash { stroke-dasharray:6 6; }
+  svg#arrows text { fill:var(--muted); font:12px var(--sans); opacity:0; transition:opacity .6s; }
+  svg#arrows text.on { opacity:1; }
+  .caption { position:absolute; left:40px; right:40px; bottom:14px; min-height:54px; font:19px/1.45 var(--serif); color:var(--text); text-align:center; transition:opacity .4s; }
+  .dots { position:absolute; right:40px; top:22px; display:flex; gap:6px; }
+  .dots i { width:9px; height:9px; border-radius:50%; background:var(--line); }
+  .dots i.on { background:var(--gold); }
+  .hint { position:fixed; left:14px; bottom:10px; color:#4b505c; font-size:12px; }
+  .final { position:absolute; left:0; right:0; top:806px; text-align:center; font:600 24px var(--serif); color:var(--gold); }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="canvas">
+  <div class="title">Shakespeare<small>A writing orchestra that learns from results · YC RFS: LLMs That Write Well · Own Your Intelligence</small></div>
+  <div class="dots" id="dots"></div>
+
+  <svg id="arrows" viewBox="0 0 1400 860">
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8d919c" style="opacity:1;stroke:none"/></marker>
+      <marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e3b55b" style="opacity:1;stroke:none"/></marker>
+    </defs>
+    <!-- main line -->
+    <path data-step="1" d="M210 205 L266 205"/>
+    <path data-step="3" d="M470 205 L536 205"/>
+    <path data-step="4" d="M810 205 L876 205"/>
+    <path data-step="5" d="M1120 205 L1176 205"/>
+    <!-- memory -->
+    <path data-step="2" d="M370 380 L370 273"/>
+    <path data-step="3" d="M600 380 L600 337"/>
+    <path data-step="4" class="dash" d="M670 440 C 820 440, 990 380, 990 297"/>
+    <text data-step="4" x="800" y="430">claim check against memory</text>
+    <!-- factory -->
+    <path data-step="6" d="M230 632 L271 632"/>
+    <path data-step="6" d="M465 632 L506 632"/>
+    <path data-step="6" d="M700 632 L741 632"/>
+    <path data-step="6" class="dash" d="M605 687 C 605 740, 370 740, 370 689"/>
+    <text data-step="6" x="420" y="748">fail → notes back to build</text>
+    <path data-step="6" d="M840 583 C 840 470, 770 430, 770 340"/>
+    <text data-step="6" x="700" y="482">new seat</text>
+    <!-- learning loop -->
+    <path data-step="7" d="M1270 252 L1270 330"/>
+    <path data-step="7" d="M1190 396 L1190 408"/>
+    <path data-step="7" d="M1190 474 L1190 486"/>
+    <path data-step="7" d="M1190 552 L1190 564"/>
+    <path data-step="7" d="M1190 630 L1190 642"/>
+    <path data-step="7" class="dash" d="M1058 676 H 1010 V 322 H 814"/>
+    <text data-step="7" x="842" y="314">new adapter</text>
+  </svg>
+
+  <!-- 1 request + conductor -->
+  <div class="el box" data-step="1" style="left:40px;top:150px;width:170px;height:110px">
+    <span class="tag">Input</span><h4>Request</h4><p>"Launch week for our cold brew"</p></div>
+  <div class="el box" data-step="1" style="left:270px;top:140px;width:200px;height:130px">
+    <span class="tag gold">Router</span><h4>Conductor</h4><p>Picks which musicians play and writes each one its brief.</p></div>
+
+  <!-- 2 memory -->
+  <div class="el box" data-step="2" style="left:270px;top:380px;width:400px;height:150px">
+    <span class="tag gold">Company memory · GBrain</span><h4>Facts with a source and a date</h4>
+    <div class="facts">
+      <div class="fact">Low Tide: 680 yen <i>pricing.xlsx · Nov 28</i></div>
+      <div class="fact">On sale Dec 12 <i>launch-plan.md</i></div>
+      <div class="fact">Office Plan: 18,000 yen/mo <i>terms.pdf</i></div>
+      <div class="fact">Never say "organic" <i>legal review</i></div>
+    </div></div>
+
+  <!-- 3 musicians -->
+  <div class="el box" data-step="3" style="left:540px;top:95px;width:270px;height:245px">
+    <span class="tag gold">Musicians · one per kind of writing</span><h4>The orchestra</h4>
+    <div class="chairs">
+      <div class="mini">Instagram captions <span>LoRA slot</span></div>
+      <div class="mini">Cold sales emails <span>LoRA slot</span></div>
+      <div class="mini new">+ next musician <span>hired by the factory</span></div>
+    </div></div>
+
+  <!-- 4 audition -->
+  <div class="el box" data-step="4" style="left:880px;top:115px;width:240px;height:182px">
+    <span class="tag gold">Quality gate</span><h4>Audition</h4>
+    <ul class="checks"><li>Slop score (EQ-Bench formula)</li><li>Claims backed by memory</li><li>Brand rules</li><li>Must beat a plain model</li></ul></div>
+
+  <!-- 5 output -->
+  <div class="el box" data-step="5" style="left:1180px;top:160px;width:180px;height:92px">
+    <span class="tag">Output</span><h4>On-brand copy</h4><p>Only says what's true.</p></div>
+
+  <!-- 6 factory -->
+  <div class="el panel factory" data-step="6" style="left:20px;top:550px;width:960px;height:205px"></div>
+  <div class="el panel-label" data-step="6" style="left:40px;top:556px;color:var(--blue)">Software factory · hires new musicians</div>
+  <div class="el box" data-step="6" style="left:40px;top:585px;width:190px;height:100px"><span class="tag blue">Stage 1 · Spec</span><h4>The part</h4><p>Request → spec, rules, metric, test briefs</p></div>
+  <div class="el box" data-step="6" style="left:275px;top:585px;width:190px;height:100px"><span class="tag blue">Stage 3 · Build</span><h4>Training</h4><p>Generates the module</p></div>
+  <div class="el box" data-step="6" style="left:510px;top:585px;width:190px;height:100px"><span class="tag blue">Stage 4 · QA</span><h4>Audition</h4><p>Tested against a plain model</p></div>
+  <div class="el box" data-step="6" style="left:745px;top:585px;width:190px;height:100px"><span class="tag blue">Stage 6 · Deploy</span><h4>Takes a seat</h4><p>Registered, callable</p></div>
+
+  <!-- 7 learning loop -->
+  <div class="el panel" data-step="7" style="left:1030px;top:300px;width:340px;height:455px"></div>
+  <div class="el panel-label" data-step="7" style="left:1050px;top:306px;color:var(--gold)">Stages 7–8 · learns from results</div>
+  <div class="el badge" data-step="7" style="left:1040px;top:764px">DESIGNED · code in training/ · not trained today</div>
+  <div class="el box" data-step="7" style="left:1060px;top:332px;width:260px;height:64px"><h4>Outcomes</h4><p>Replies, saves, meetings booked</p></div>
+  <div class="el box" data-step="7" style="left:1060px;top:410px;width:260px;height:64px"><h4>Preference pairs</h4><p>Winner vs loser, same brief</p></div>
+  <div class="el box" data-step="7" style="left:1060px;top:488px;width:260px;height:64px"><h4>LoRA · DPO</h4><p>On an open model you own</p></div>
+  <div class="el box" data-step="7" style="left:1060px;top:566px;width:260px;height:64px"><h4>Eval gate</h4><p>Slop, claims, diversity, voice</p></div>
+  <div class="el box" data-step="7" style="left:1060px;top:644px;width:260px;height:64px"><h4>Promote or roll back</h4><p>Versioned adapters</p></div>
+
+  <div class="el final" data-step="8">Writes in your voice · learns from what works · runs on a model you own</div>
+  <div class="caption" id="caption"></div>
+</div></div>
+<div class="hint">→ / space: next · ←: back · R: restart</div>
+
+<script>
+const CAPTIONS = [
+  "AI copy all sounds the same. Shakespeare is an orchestra of writing agents that sounds like your company.",
+  "A request comes in. The conductor reads it and decides which musicians should play.",
+  "Every fact comes from company memory, built on GBrain: prices, dates, customers, each with its source and date. Facts never go into model weights.",
+  "Each musician is a specialist for one kind of writing, with its own prompt and a slot for its own LoRA adapter.",
+  "Nothing goes out without passing the audition: a published slop benchmark, a claim check against memory, and brand rules. It has to beat a plain model.",
+  "What comes out sounds like the company and only says what's true.",
+  "Need a new kind of writing? The factory hires a musician: spec, build, audition, deploy. A failed audition goes back to build with notes.",
+  "Then it learns from results. Real outcomes become preference pairs that train a LoRA with DPO. A new version must pass the gate, or it rolls back.",
+  "",
+];
+const MAX = CAPTIONS.length - 1;
+let step = 0;
+const els = [...document.querySelectorAll("[data-step]")];
+const dots = document.getElementById("dots");
+dots.innerHTML = CAPTIONS.map(() => "<i></i>").join("");
+
+function render() {
+  for (const el of els) {
+    const s = +el.dataset.step;
+    el.classList.toggle("on", s <= step);
+    el.classList.toggle("focus", s === step && step < MAX);
+    el.classList.toggle("dim", s < step && step < MAX && !(el.tagName === "path" || el.tagName === "text"));
+    if (el.tagName === "path") el.setAttribute("marker-end", s === step ? "url(#ahg)" : "url(#ah)");
+  }
+  const cap = document.getElementById("caption");
+  cap.style.opacity = 0;
+  setTimeout(() => { cap.textContent = CAPTIONS[step]; cap.style.opacity = 1; }, 200);
+  [...dots.children].forEach((d, i) => d.classList.toggle("on", i <= step));
+}
+function go(d) { step = Math.max(0, Math.min(MAX, step + d)); render(); }
+addEventListener("keydown", (e) => {
+  if (["ArrowRight", " ", "Enter", "PageDown"].includes(e.key)) { e.preventDefault(); go(1); }
+  if (["ArrowLeft", "PageUp"].includes(e.key)) go(-1);
+  if (e.key.toLowerCase() === "r") { step = 0; render(); }
+});
+addEventListener("click", () => go(1));
+function fit() {
+  const s = Math.min(innerWidth / 1400, innerHeight / 860);
+  document.getElementById("canvas").style.transform = `scale(${s})`;
+}
+addEventListener("resize", fit);
+fit(); render();
+</script>
+</body>
+</html>

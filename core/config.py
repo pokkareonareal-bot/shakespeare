@@ -12,7 +12,7 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 # MOCK mode: no API calls, canned outputs. On automatically when there is no key.
 MOCK = os.getenv("MOCK", "").lower() in ("1", "true", "yes") or not OPENAI_API_KEY
 
-# Model for the agents (spec, build, conductor, claim check).
+# Model for the factory agents (router, spec, build, claim check, judges).
 AGENT_MODEL = os.getenv("AGENT_MODEL", "gpt-4.1-mini")
 
 # Model for the writing agents. Point WRITER_BASE_URL at any

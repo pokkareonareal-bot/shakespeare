@@ -79,7 +79,7 @@ def run_module(name: str, brief: str, n: int | None = None, run_id: str | None =
         emit(run_id, "learning", "done", f"{len(ex)} learned example(s) added to the prompt",
              data={"count": len(ex), "signal": signal_for(spec), "why": [e["why"] for e in ex]})
     messages = build_messages(spec, template, brief, facts, exemplars=ex)
-    emit(run_id, "musician", "prompt", f"Prompt for agent '{name}'",
+    emit(run_id, "agent", "prompt", f"Prompt for agent '{name}'",
          data={"module": name, "messages": messages, "fact_ids": [f.id for f in facts]})
     drafts = []
     for _ in range(n or cfg.get("n_variants", 1)):

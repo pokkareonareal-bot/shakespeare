@@ -24,7 +24,7 @@ def _client(writer: bool):
 
 def chat(messages: list[dict], *, role: str, writer: bool = False, temperature: float = 0.7,
          json_mode: bool = False, model: str | None = None) -> str:
-    """role is a label (spec, build, write, baseline, claims, conductor) used for mock mode."""
+    """role is a label (spec, build, write, baseline, claims, router...) used for mock mode."""
     if config.MOCK:
         return mock.respond(role, messages)
     kwargs = {"model": model or (config.WRITER_MODEL if writer else config.AGENT_MODEL),

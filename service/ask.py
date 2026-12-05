@@ -1,16 +1,18 @@
 """What the UI calls.
 
-ask(request):
-  1. route    pick the deployed agent for this kind of writing
-  2. deploy   if none fits, the software factory builds one
-              (spec -> build -> test vs plain model -> deploy)
-  3. write    the agent writes drafts with facts from company memory
-  4. clean    one cleanup pass: slop, unsupported claims, broken rules
-  5. result   text + scores + the learning signal this agent uses
+ask(request, lead_id):
+  1. route     pick the deployed agent for this kind of writing
+  2. factory   if none fits, the software factory builds one
+               (spec -> build -> review -> test -> deploy)
+  3. write     3 drafts from facts in company memory
+  4. test      every draft runs the 6-test suite (qa/suite.py)
+  5. compete   drafts go head-to-head; the champion is challenged by rewrites
+               built from its failing tests, up to 6 rounds
+  6. result    the champion, its test results, and each fact traced to memory
 
-Learning signals (how each agent keeps improving):
-  engagement  social posts: impressions and saves/likes -> preference pairs -> LoRA (DPO)
-  edits       emails and documents: the writer's edited version beats the draft -> pairs -> LoRA (DPO)
+Learning signals (how each agent keeps improving, see core/learning.py):
+  engagement  social posts: impressions and likes
+  edits       emails and documents: the writer's edited version beats the draft
 """
 from __future__ import annotations
 
@@ -24,7 +26,7 @@ from concurrent.futures import ThreadPoolExecutor
 from core import config, learning as learn, llm, memory, registry, runtime
 from core.events import emit, new_run
 from factory.pipeline import hire
-from qa import arena, claims, rules, slop, suite, writingbench
+from qa import arena, suite, writingbench
 
 from . import workspace
 from .spans import fact_spans
@@ -86,45 +88,6 @@ def route(request: str, reg: dict) -> str | None:
             'Return {"agent": "<name>" or null}'}], role="router", temperature=0)
     name = out.get("agent") if isinstance(out, dict) else None
     return name if name in reg else None
-
-
-def judge(text: str, facts, spec: dict) -> dict:
-    s = slop.score(text)
-    return {"text": text, "slop": s["score"], "hits": s["hits"],
-            "unsupported": claims.check(text, facts)["unsupported"], "violations": rules.check(text, spec)}
-
-
-def _needs_cleanup(d: dict) -> bool:
-    return bool(d["hits"] or d["unsupported"] or d["violations"])
-
-
-def cleanup_once(messages: list[dict], best: dict, spec: dict, facts) -> tuple[dict, list[str]]:
-    problems = []
-    words = sorted({h["text"] for h in best["hits"]})
-    if words:
-        problems.append("Rewrite without these cliches: " + ", ".join(words) + ".")
-    for u in best["unsupported"]:
-        problems.append(f"Remove this claim, no company fact supports it: {u['claim']}.")
-    for v in best["violations"]:
-        problems.append(f"Fix: {v}.")
-    if config.MOCK:
-        from core.mock import DRAFTS, _kind
-        text = DRAFTS[_kind(messages[0]["content"])]["clean"][0]
-    else:
-        text = llm.chat(messages + [
-            {"role": "assistant", "content": best["text"]},
-            {"role": "user", "content": "Revise this once. " + " ".join(problems) +
-             " Keep the facts and everything that works. Output only the revised text."}],
-            role="cleanup", writer=True, temperature=0.4)
-    return judge(text, facts, spec), problems
-
-
-def _reason(d: dict) -> str:
-    if d["unsupported"]:
-        return "Unsourced claim"
-    if d["violations"]:
-        return "Brand rule: " + d["violations"][0]
-    return "Slop: " + ", ".join(sorted({h["text"] for h in d["hits"]})[:3])
 
 
 def _rewrite(messages: list[dict], prev: str, notes: list[str], fresh: bool) -> str:
@@ -320,16 +283,6 @@ def log_engagement(module: str, brief: str, text: str, impressions: int, engagem
     rate = engagements / impressions * 1000 if impressions else 0
     pairs = len(learn.engagement_pairs(learn.engagement_rows(module)))
     return {"saved": True, "per_1k": round(rate, 1), "queued": queued, "pairs": pairs}
-
-
-def learning(module: str) -> dict:
-    reg = registry.load()
-    spec = registry.load_module(module)["spec"] if module in reg else {}
-    signal = learning_signal(spec)
-    hist_path = config.TRAINING_DIR / "adapters.json"
-    hist = json.loads(hist_path.read_text(encoding="utf-8")).get(signal, {}) if hist_path.exists() else {}
-    fname = "engagement.jsonl" if signal == "engagement" else "edits.jsonl"
-    return {"signal": signal, "queued": _count(fname, module), "history": hist, **learn.summary(module, signal)}
 
 
 if __name__ == "__main__":

@@ -1,17 +1,20 @@
 # Shakespeare: self-improving writing agents, built by a software factory
 
-**Ask for any piece of writing. If no agent can write it yet, a software factory builds, tests and deploys one. Every agent writes from company facts, cleans up its own slop, and keeps improving from real results: captions from engagement, emails from the writer's edits.**
+**Ask for any piece of writing. If no agent can write it yet, a software factory builds, reviews, tests and deploys one. Every agent writes from company facts, every draft is tested like code and has to beat other drafts, and agents keep improving from real results: posts from engagement, emails from the writer's edits.**
 
 YC Requests for Startups (Winter 2027): **LLMs That Write Well** · **Own Your Intelligence**
 
+Built at c0mpiled-15: SanFransokyo #3 (Tokyo, December 5, 2026). Theme: Software Factory.
+
 ## How it works
 
-1. **Ask**: "What are you looking for?" ("Instagram caption for the Low Tide launch")
+1. **Ask**: pick an email or post in a project and say what it should do ("mention her office move and offer a free tasting box").
 2. **Route**: the router finds the agent for that kind of writing.
-3. **Deploy if needed**: the software factory builds a new agent: spec → build → test → deploy. Failed tests go back to build with notes.
+3. **Build if needed**: with no agent yet, the software factory builds one: spec → build → review and security → test → deploy. A failed review or test goes back to build with notes.
 4. **Write**: the agent writes from facts in company memory (GBrain), each with a source and a date.
-5. **Drafts compete (the text factory)**: round 1 writes 3 drafts; each runs the test suite, like code in CI, and they go head-to-head (fewer failing tests wins; ties go to a pairwise judge on this request's WritingBench criteria). Each later round, two challengers try to beat the champion: a rewrite built from its failing tests and a fresh draft that avoids them. Up to 6 rounds; it stops when the champion passes all 6 tests, otherwise you get the champion and see which tests it fails.
-6. **Learn**: captions log engagement; emails save the writer's edits as "edited beats draft" pairs. Both feed LoRA training with DPO, gated by an eval that promotes or rolls back.
+5. **Drafts compete (the text factory)**: round 1 writes 3 drafts. Each runs a 6-test suite, like code in CI, and they go head-to-head: fewer failing tests wins, and ties go to a pairwise judge on this request's WritingBench criteria. In each later round, two challengers try to beat the champion: a rewrite built from its failing tests and a fresh draft that avoids them. It stops when the champion passes all 6 tests, or after 6 rounds with the failing tests shown.
+6. **Approve**: every fact in the result is underlined and traced to its source. The writer edits and approves.
+7. **Learn**: posts log engagement, emails keep the writer's edits. The best of both feed the agent's next prompt today, and become weighted training pairs for its LoRA.
 
 ## Architecture
 
@@ -73,7 +76,7 @@ flowchart TD
 | 4. Testing & QA | New agents are tested on 3 briefs. Every draft runs a 6-test suite; drafts compete head-to-head for up to 6 rounds | Real |
 | 6. Deployment | Deploy agent registers the agent; the router and API can call it | Real |
 | 7. Operations & monitoring | Engagement (posts) and writer edits (emails) are captured per agent | Real |
-| 8. Maintenance | Top-performing posts and edited emails feed the next prompt. The same data becomes engagement-weighted DPO pairs for each agent's LoRA, gated by an eval that promotes or rolls back | Prompt examples and pair-building real; **LoRA training not run today (no GPU); adapter history chart simulated** |
+| 8. Maintenance | Top-performing posts and edited emails feed the next prompt. The same data becomes engagement-weighted DPO pairs for each agent's LoRA, gated by an eval that promotes or rolls back | Prompt examples and pair-building real; **LoRA training not run today (no GPU)** |
 
 Not automated: Stage 2 (architecture).
 
@@ -104,7 +107,6 @@ python app.py
 
 - http://localhost:8000: compose. Projects are tabs across the top; each project's emails and posts are on the left (+ Add to create one); everything generated is on the right (click a card to expand it, see the prompt that produced it, and switch between earlier versions). Pick an item, say what it should do (Tab accepts the suggestion), Enter writes. Hover any underlined fact to see its source in company memory. Edit the text, then Approve: your edit becomes a training pair. Posts log engagement after approval.
 - http://localhost:8000/agents: what each agent knows and learns from: its facts from company memory by topic and source, posts with logged engagement, the writer's edits shown as a diff, how the factory built it, and its LoRA status
-- http://localhost:8000/ask: the simple "What are you looking for?" page
 - http://localhost:8000/architecture: step-by-step architecture (→ / space)
 - http://localhost:8000/comparison: same brief, plain model vs our agent, plus a column to paste and score any other model's output
 
@@ -127,11 +129,11 @@ If `bun install -g github:...` fails, install from a clone: `git clone https://g
 
 The writer slot speaks the OpenAI API, so a local model is a config change (e.g. Ollama): `WRITER_BASE_URL=http://localhost:11434/v1`, `WRITER_MODEL=qwen2.5:3b`. That slot is where per-agent LoRA adapters plug in (`training/`).
 
-## Real vs simulated
+## Real vs not run
 
 - **Real:** router, spec/build/review/test/deploy factory, GBrain memory, the 6-test suite, drafts competing, comparison, engagement and edit capture (`training/feedback/`), learned examples in prompts, engagement-weighted pair building, eval gate, CI.
 - **Not run today:** LoRA + DPO training (`training/train_lora_dpo.py`, needs a GPU).
-- **Simulated, labeled in the UI:** adapter history (`training/adapters.json`) and `training/outcomes_simulated.jsonl`.
+- **Sample data:** `training/outcomes_simulated.jsonl` and `training/pairs.jsonl` are simulated outcomes that show the pair format. Nothing in the UI is simulated.
 - **Demo brand:** Tidepool Roasters is fictional.
 
 ## The test suite (`qa/suite.py`)

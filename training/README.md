@@ -1,6 +1,6 @@
 # training/: how an agent improves (Stages 7–8)
 
-**Status: the data capture, example selection, pair building and eval gate run today. The LoRA training step is written and needs a GPU; it was not run during the hackathon, so no model weights have changed. `outcomes_simulated.jsonl` and `adapters.json` are simulated and labeled so in the UI.**
+**Status: the data capture, example selection, pair building and eval gate run today. The LoRA training step is written and needs a GPU; it was not run during the hackathon, so no model weights have changed. `outcomes_simulated.jsonl` and `pairs.jsonl` are simulated sample data that show the pair format.**
 
 ```
 writer approves a post  -> logs impressions + likes   -> training/feedback/engagement.jsonl

@@ -22,4 +22,4 @@ Record the screen first, then the voiceover. About 210 words.
 **84–90s · Close** (README on GitHub)
 "Shakespeare. Writing agents built, tested and improved by a software factory. YC's LLMs That Write Well."
 
-Say only what ran: fine-tuning is built but not trained today; the adapter history chart is simulated.
+Say only what ran: fine-tuning is built but not trained today. Say "GBrain" only if the Agents page says "Facts from GBrain".

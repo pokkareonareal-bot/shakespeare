@@ -1,10 +1,10 @@
 """Web server. Run:  python app.py   then open http://localhost:8000
 
 Pages
-  /              compose: leads + intent -> agent writes, every fact sourced
-  /ask           simple page: "What are you looking for?"
-  /architecture  step-by-step architecture (for the video)
-  /comparison    same brief, plain model vs our agent (for the slides)
+  /              write: projects, items, the text factory, history
+  /agents        what each agent knows and learns from
+  /architecture  step-by-step architecture
+  /comparison    same brief: plain model vs a Shakespeare agent
 
 The pages never call models themselves. They start runs and read the event logs.
 """
@@ -141,11 +141,6 @@ def api_engagement(e: Engagement):
     return svc.log_engagement(e.agent, e.brief, e.text, e.impressions, e.engagements)
 
 
-@app.get("/api/learning/{agent}")
-def api_learning(agent: str):
-    return svc.learning(agent)
-
-
 @app.post("/api/score")
 def api_score(t: Text):
     s = slop.score(t.text)
@@ -190,11 +185,6 @@ def index():
 @app.get("/agents")
 def agents_page():
     return FileResponse(UI / "agents.html")
-
-
-@app.get("/ask")
-def ask_page():
-    return FileResponse(UI / "ask.html")
 
 
 @app.get("/architecture")

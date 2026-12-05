@@ -8,7 +8,6 @@ A match between the current champion and a challenger is decided by:
 """
 from __future__ import annotations
 
-import json
 import random
 
 from core import config, llm

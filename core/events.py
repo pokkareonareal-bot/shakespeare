@@ -3,8 +3,9 @@
 One run = one folder runs/<run_id>/ with events.jsonl. Event fields:
   i        sequence number within the run
   ts       unix time
-  station  conductor | memory | musician | spec | build | audition | deploy | run
-  status   start | done | fail | info | prompt | compare | end
+  station  run | lead | router | factory | spec | build | review | audition | deploy |
+           memory | learning | agent | criteria | round | result | compare | writingbench
+  status   start | done | fail | prompt | compare | end
   title    one short line for the UI
   detail   optional longer text
   data     optional dict (spec, prompt messages, drafts, scores...)

@@ -8,7 +8,7 @@ Fail = notes go back to the build agent.
 """
 from __future__ import annotations
 
-from core import config, memory, runtime
+from core import config, runtime
 from core.events import emit
 
 from . import claims, rules, slop

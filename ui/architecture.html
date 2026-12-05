@@ -77,12 +77,13 @@
     <path data-step="4" class="dash" d="M670 440 C 820 440, 990 390, 990 322"/>
     <text data-step="4" x="800" y="430">claim check against memory</text>
     <!-- factory -->
-    <path data-step="6" d="M230 632 L271 632"/>
-    <path data-step="6" d="M465 632 L506 632"/>
-    <path data-step="6" d="M700 632 L741 632"/>
-    <path data-step="6" class="dash" d="M605 687 C 605 740, 370 740, 370 689"/>
+    <path data-step="6" d="M204 632 L220 632"/>
+    <path data-step="6" d="M386 632 L402 632"/>
+    <path data-step="6" d="M568 632 L584 632"/>
+    <path data-step="6" d="M750 632 L766 632"/>
+    <path data-step="6" class="dash" d="M668 687 C 668 745, 304 745, 304 689"/>
     <text data-step="6" x="420" y="748">fail → notes back to build</text>
-    <path data-step="6" d="M840 583 C 840 470, 770 430, 770 340"/>
+    <path data-step="6" d="M850 583 C 850 470, 770 430, 770 340"/>
     <text data-step="6" x="700" y="482">new agent</text>
     <!-- learning loop -->
     <path data-step="7" d="M1270 252 L1270 330"/>
@@ -131,17 +132,18 @@
   <!-- 6 factory -->
   <div class="el panel factory" data-step="6" style="left:20px;top:550px;width:960px;height:205px"></div>
   <div class="el panel-label" data-step="6" style="left:40px;top:556px;color:var(--blue)">Software factory · builds new agents</div>
-  <div class="el box" data-step="6" style="left:40px;top:585px;width:190px;height:100px"><span class="tag blue">Stage 1 · Spec</span><h4>Spec</h4><p>Request → spec, rules, metric, test briefs</p></div>
-  <div class="el box" data-step="6" style="left:275px;top:585px;width:190px;height:100px"><span class="tag blue">Stage 3 · Build</span><h4>Build</h4><p>Generates the agent</p></div>
-  <div class="el box" data-step="6" style="left:510px;top:585px;width:190px;height:100px"><span class="tag blue">Stage 4 · QA</span><h4>Test</h4><p>Must clear the quality bar</p></div>
-  <div class="el box" data-step="6" style="left:745px;top:585px;width:190px;height:100px"><span class="tag blue">Stage 6 · Deploy</span><h4>Deploy</h4><p>Live, callable by API</p></div>
+  <div class="el box" data-step="6" style="left:40px;top:585px;width:164px;height:100px"><span class="tag blue">Stage 1 · Spec</span><h4>Spec</h4><p>Rules, metric, test briefs</p></div>
+  <div class="el box" data-step="6" style="left:222px;top:585px;width:164px;height:100px"><span class="tag blue">Stage 3 · Build</span><h4>Build</h4><p>Generates the agent</p></div>
+  <div class="el box" data-step="6" style="left:404px;top:585px;width:164px;height:100px"><span class="tag blue">Stage 5 · Review</span><h4>Review</h4><p>Secrets, injection test</p></div>
+  <div class="el box" data-step="6" style="left:586px;top:585px;width:164px;height:100px"><span class="tag blue">Stage 4 · QA</span><h4>Test</h4><p>Must clear the bar</p></div>
+  <div class="el box" data-step="6" style="left:768px;top:585px;width:164px;height:100px"><span class="tag blue">Stage 6 · Deploy</span><h4>Deploy</h4><p>Live, callable by API</p></div>
 
   <!-- 7 learning loop -->
   <div class="el panel" data-step="7" style="left:1030px;top:300px;width:340px;height:455px"></div>
   <div class="el panel-label" data-step="7" style="left:1050px;top:306px;color:var(--gold)">Stages 7–8 · learning</div>
   <div class="el badge" data-step="7" style="left:1040px;top:764px">DESIGNED · NOT TRAINED TODAY</div>
   <div class="el box" data-step="7" style="left:1060px;top:332px;width:260px;height:64px"><h4>Signals</h4><p>Engagement · writer edits</p></div>
-  <div class="el box" data-step="7" style="left:1060px;top:410px;width:260px;height:64px"><h4>Preference pairs</h4><p>Winner beats loser · edit beats draft</p></div>
+  <div class="el box" data-step="7" style="left:1060px;top:410px;width:260px;height:64px"><h4>Weighted pairs</h4><p>More engagement, more weight</p></div>
   <div class="el box" data-step="7" style="left:1060px;top:488px;width:260px;height:64px"><h4>LoRA · DPO</h4><p>On an open model you own</p></div>
   <div class="el box" data-step="7" style="left:1060px;top:566px;width:260px;height:64px"><h4>Eval gate</h4><p>Slop, claims, diversity, voice</p></div>
   <div class="el box" data-step="7" style="left:1060px;top:644px;width:260px;height:64px"><h4>Promote or roll back</h4><p>Versioned adapters</p></div>
@@ -159,8 +161,8 @@ const CAPTIONS = [
   "Each agent specializes in one kind of writing, with its own prompt and its own LoRA adapter slot.",
   "Drafts compete against each other. Each runs a test suite like code in CI: brand rules, facts in memory, EQ-Bench slop, AI tells, readability, WritingBench. The champion is challenged by rewrites built from its failing tests, up to six rounds, until it passes.",
   "What comes out sounds like the company and only says what's true.",
-  "No agent for it yet? The software factory builds one: spec, build, test, deploy. A failed test goes back to build with notes.",
-  "Then every agent keeps improving. Captions learn from engagement, emails learn from the writer's edits. Both become preference pairs that train a LoRA with DPO, and a new version must pass the gate or it rolls back.",
+  "No agent for it yet? The software factory builds one: spec, build, security review with a prompt-injection test, test, deploy. A failure goes back to build with notes.",
+  "Then every agent keeps improving. Top-performing posts and your edits feed the next prompt today. The same data becomes engagement-weighted pairs that train each agent's LoRA with DPO, and a new version must pass the gate or it rolls back.",
   "",
 ];
 const MAX = CAPTIONS.length - 1;

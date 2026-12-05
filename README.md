@@ -18,11 +18,29 @@ YC Requests for Startups (Winter 2027): **LLMs That Write Well** · **Own Your I
 | Stage | Station | Status |
 |---|---|---|
 | 1. Specification | Spec agent turns a request into an agent spec: rules, metric, learning signal, test briefs | Real |
-| 3. Code generation | Build agent generates the agent (prompt template + config) and rebuilds from test notes | Real |
-| 4. Testing & QA | Test: EQ-Bench slop score, claim check against company memory, brand rules on 3 test briefs | Real |
+| 3. Code generation | Build agent generates the agent (prompt template + config) and rebuilds from review and test notes | Real |
+| 5. Code review & security | Review agent checks every build: placeholders, no secrets, an injection guard, and a red-team prompt-injection test | Real |
+| 4. Testing & QA | New agents are tested on 3 briefs. Every draft runs a 6-test suite; drafts compete head-to-head for up to 6 rounds | Real |
 | 6. Deployment | Deploy agent registers the agent; the router and API can call it | Real |
-| 3–4, per request | Text factory: drafts compete head-to-head on a 6-test suite, up to 6 rounds | Real |
-| 7–8. Operations & maintenance | Engagement + writer edits captured → preference pairs → LoRA (DPO) → eval gate → promote or roll back | Capture and pair-building real; **training not run today; adapter history simulated** |
+| 7. Operations & monitoring | Engagement (posts) and writer edits (emails) are captured per agent | Real |
+| 8. Maintenance | Top-performing posts and edited emails feed the next prompt. The same data becomes engagement-weighted DPO pairs for each agent's LoRA, gated by an eval that promotes or rolls back | Prompt examples and pair-building real; **LoRA training not run today (no GPU); adapter history chart simulated** |
+
+Not automated: Stage 2 (architecture).
+
+## How this repo was built
+
+We built the product the way the product builds agents:
+
+1. **Spec first.** `CONTRACT.md` fixed the interfaces before the code existed.
+2. **AI agents generated the code.** Three Claude sessions worked in parallel on separate folders against that contract; the commits are co-authored by Claude and link to the session. Two people directed, reviewed and tested.
+3. **Automated tests on every commit.** `tests/` runs the whole factory end to end in mock mode (build, security review, tests, drafts competing, engagement pairs); `.github/workflows/ci.yml` runs it on every push.
+4. **The factory builds the product's agents.** Everything under `modules/` is written by the factory at run time: specs, prompts, and the lessons from failed reviews and tests.
+
+## How agents improve
+
+- **Social posts learn from engagement.** After a post is approved, log impressions and likes. Posts with above-average engagement are added to the agent's next prompt as examples (works today). When two posts for the same brief differ significantly in engagement rate, they become a DPO pair, chosen = the winner, weighted by the strength of the evidence, so more engagements move the LoRA more.
+- **Emails learn from edits.** Your edited version is the "chosen" text, the draft is "rejected"; your latest edits are also used as examples in the next prompt.
+- `python -m training.cycle` builds the pairs and, on a GPU machine, trains the adapter (`training/train_lora_dpo.py`, TRL DPO + PEFT LoRA) and gates it (`training/eval_gate.py`).
 
 ## Run it
 
@@ -58,7 +76,7 @@ The writer slot speaks the OpenAI API, so a local model is a config change (e.g.
 
 ## Real vs simulated
 
-- **Real:** router, spec/build/test/deploy factory, GBrain memory, slop score, claim check, cleanup pass, comparison, engagement and edit capture (`training/feedback/`), pair building, eval gate.
+- **Real:** router, spec/build/review/test/deploy factory, GBrain memory, the 6-test suite, drafts competing, comparison, engagement and edit capture (`training/feedback/`), learned examples in prompts, engagement-weighted pair building, eval gate, CI.
 - **Not run today:** LoRA + DPO training (`training/train_lora_dpo.py`, needs a GPU).
 - **Simulated, labeled in the UI:** adapter history (`training/adapters.json`) and `training/outcomes_simulated.jsonl`.
 - **Demo brand:** Tidepool Roasters is fictional.

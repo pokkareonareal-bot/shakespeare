@@ -22,8 +22,10 @@ def _numbers_in(s: str) -> set[str]:
 
 
 def check(text: str, facts: list[Fact]) -> dict:
+    # A number is supported if any fact in company memory has it (not only the retrieved ones).
+    from core import memory
     fact_numbers = set()
-    for f in facts:
+    for f in list(facts) + memory.load_facts():
         fact_numbers |= _numbers_in(f.text)
     unsupported = []
     for n in sorted(_numbers_in(text)):

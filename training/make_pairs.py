@@ -17,8 +17,14 @@ Writer edits (emails, documents): the writer's edited version is "chosen",
 the agent's draft is "rejected". Edits are the strongest signal we get
 (preference: writer-edited > model-edited > model-generated).
 
+Social posts (engagement): log impressions and likes for two or more posts
+written for the same brief. When one post's engagement rate is significantly
+higher (z >= 1.64), it becomes "chosen" and the other "rejected". The pair's
+weight grows with the evidence, so more engagements move the LoRA more.
+
   python -m training.make_pairs training/outcomes_simulated.jsonl
   python -m training.make_pairs --edits training/feedback/edits.jsonl
+  python -m training.make_pairs --engagement training/feedback/engagement.jsonl
 """
 from __future__ import annotations
 
@@ -52,7 +58,7 @@ def prompt_for(module: str, brief: str) -> list[dict]:
         return [{"role": "user", "content": brief}]
 
 
-def pairs_from_edits(path: str) -> None:
+def pairs_from_edits(path: str) -> int:
     rows = [json.loads(l) for l in Path(path).read_text(encoding="utf-8").splitlines() if l.strip()]
     pairs = [{"prompt": prompt_for(r["module"], r["brief"]),
               "chosen": [{"role": "assistant", "content": r["edited"]}],
@@ -60,8 +66,35 @@ def pairs_from_edits(path: str) -> None:
               "weight": 1.0, "source": "writer_edit", "module": r["module"]}
              for r in rows if r.get("changed", 0) > 0.02]
     out = OUT.with_name("pairs_edits.jsonl")
-    out.write_text("\n".join(json.dumps(p, ensure_ascii=False) for p in pairs) + "\n", encoding="utf-8")
+    out.write_text("".join(json.dumps(p, ensure_ascii=False) + "\n" for p in pairs), encoding="utf-8")
     print(f"{len(rows)} edits -> {len(pairs)} pairs -> {out}")
+    return len(pairs)
+
+
+def pairs_from_engagement(path: str) -> int:
+    from core import learning
+    rows = [json.loads(l) for l in Path(path).read_text(encoding="utf-8").splitlines() if l.strip()]
+    facts = memory.load_facts()
+    pairs, skipped = [], defaultdict(int)
+    for p in learning.engagement_pairs(rows):
+        w, l = p["winner"], p["loser"]
+        if slop.score(w["text"])["score"] > MAX_SLOP:
+            skipped["winner too sloppy"] += 1
+            continue
+        if claims.check(w["text"], facts)["unsupported"]:
+            skipped["winner has unsupported claims"] += 1
+            continue
+        pairs.append({"prompt": prompt_for(p["module"], p["brief"]),
+                      "chosen": [{"role": "assistant", "content": w["text"]}],
+                      "rejected": [{"role": "assistant", "content": l["text"]}],
+                      "weight": p["weight"], "z": p["z"], "source": "engagement", "module": p["module"],
+                      "winner_rate": round(w["positive"] / w["sent"], 4), "loser_rate": round(l["positive"] / l["sent"], 4)})
+    out = OUT.with_name("pairs_engagement.jsonl")
+    out.write_text("".join(json.dumps(p, ensure_ascii=False) + "\n" for p in pairs), encoding="utf-8")
+    print(f"{len(rows)} engagement results -> {len(pairs)} weighted pairs -> {out}")
+    for k, v in skipped.items():
+        print(f"  skipped {v}: {k}")
+    return len(pairs)
 
 
 def main(path: str) -> None:
@@ -98,5 +131,7 @@ def main(path: str) -> None:
 if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[1] == "--edits":
         pairs_from_edits(sys.argv[2])
+    elif len(sys.argv) > 2 and sys.argv[1] == "--engagement":
+        pairs_from_engagement(sys.argv[2])
     else:
         main(sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).parent / "outcomes_simulated.jsonl"))

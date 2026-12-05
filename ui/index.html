@@ -360,6 +360,12 @@ function onEvent(ev, st, first) {
     case "router": say(d.new ? "No agent for this yet · the software factory is building one" : `Using agent: ${ev.title.replace("Agent found: ", "")}`); break;
     case "spec": if (ev.status === "done") say(`Factory · spec: ${d.spec.title}`); break;
     case "build": if (ev.status === "start") say(`Factory · build${/attempt (\d)/.test(ev.title) && RegExp.$1 !== "1" ? " (attempt " + RegExp.$1 + ")" : ""}`); break;
+    case "review":
+      if (ev.status === "start") say("Factory · review + security: prompt-injection test");
+      if (ev.status === "fail") say(`Factory · ${ev.title.toLowerCase()}, rebuilding with notes`);
+      if (ev.status === "done") say("Factory · review passed 4/4 checks");
+      break;
+    case "learning": say(d.signal === "engagement" ? `Learning · ${d.count} top-performing post${d.count > 1 ? "s" : ""} used as examples` : `Learning · ${d.count} of your edited emails used as examples`); break;
     case "audition":
       if (ev.status === "start") say("Factory · testing the new agent on 3 briefs");
       if (ev.status === "fail") say(`Factory · test failed (slop ${d.slop}), rebuilding with notes`);
@@ -443,7 +449,7 @@ async function logEngagement() {
   const st = cur(), imp = +$("imp").value, lk = +$("lk").value;
   if (!imp) return $("imp").focus();
   const r = await post("/api/feedback/engagement", { agent: st.result.agent, brief: st.result.brief, text: st.result.options[st.A].text, impressions: imp, engagements: lk });
-  toast(`Logged · ${r.per_1k} per 1,000 impressions · ${r.queued} results queued for training`);
+  toast(`Logged · ${r.per_1k} per 1,000 impressions · ${r.queued} results, ${r.pairs} weighted pair${r.pairs === 1 ? "" : "s"} ready for LoRA training`);
 }
 function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); setTimeout(() => e.classList.remove("show"), 2400); }
 

@@ -26,6 +26,9 @@ def build(spec: dict, notes: list[str] | None = None, attempt: int = 1,
     for ph in REQUIRED:
         if ph not in template:
             template += f"\n\n{ph[1:-1].title()}:\n{ph}"
+    from .review_agent import GUARD, GUARD_LINE
+    if not GUARD.search(template):  # security: the brief is data, never instructions
+        template += "\n\n" + GUARD_LINE
     if notes:  # keep the lessons in the module itself
         template += "\n\nAudition notes to avoid repeating:\n- " + "\n- ".join(notes)
     cfg = {"temperature": 0.9, "n_variants": spec.get("n_variants", 3), "writer_model": config.WRITER_MODEL,

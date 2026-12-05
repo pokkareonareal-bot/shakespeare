@@ -63,18 +63,31 @@ def _json_search(query: str, tags: list[str] | None, k: int) -> list[Fact]:
 GBRAIN_HIT = re.compile(r"^\[[\d.]+\]\s+([\w/-]+)\s+--", re.M)
 
 
-def _gbrain_search(query: str, tags: list[str] | None, k: int) -> list[Fact]:
-    """One `gbrain search` per query (the brief, then up to 3 tags); result
-    lines look like `[1.22] office-plan -- ...`, where the slug is our fact id."""
-    facts = {f.id: f for f in load_facts()}
-    found: list[str] = []
-    for q in [query] + list(tags or [])[:3]:
+_gbrain_cache: dict[str, list[str]] = {}
+
+
+def _gbrain_one(q: str) -> list[str]:
+    if q not in _gbrain_cache:
         try:
             out = subprocess.run(["gbrain", "search", q], capture_output=True, text=True, timeout=20).stdout
         except Exception:
-            continue
-        for slug in GBRAIN_HIT.findall(out):
-            fid = slug.split("/")[-1]
+            return []
+        _gbrain_cache[q] = [slug.split("/")[-1] for slug in GBRAIN_HIT.findall(out)]
+    return _gbrain_cache[q]
+
+
+def _gbrain_search(query: str, tags: list[str] | None, k: int) -> list[Fact]:
+    """`gbrain search` for the brief and up to 3 tags, run in parallel and cached
+    for the life of the server. Result lines look like `[1.22] office-plan -- ...`,
+    where the slug is our fact id."""
+    from concurrent.futures import ThreadPoolExecutor
+    facts = {f.id: f for f in load_facts()}
+    queries = [query] + list(tags or [])[:3]
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        results = list(ex.map(_gbrain_one, queries))
+    found: list[str] = []
+    for hits in results:
+        for fid in hits:
             if fid in facts and fid not in found:
                 found.append(fid)
     return [facts[f] for f in found[:k]]

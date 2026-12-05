@@ -1,5 +1,5 @@
 """The software factory: build and deploy a new writing agent.
-  spec (Stage 1) -> build (Stage 3) -> audition (Stage 4) -> deploy (Stage 6)
+  spec (Stage 1) -> build (Stage 3) -> review + security (Stage 5) -> test (Stage 4) -> deploy (Stage 6)
 Failed auditions loop back to build with notes, up to MAX_BUILD_RETRIES.
 
   python -m factory.pipeline "We need a cold sales email writer"
@@ -14,6 +14,7 @@ from qa.audition import audition
 
 from .build_agent import build
 from .deploy_agent import deploy
+from .review_agent import review
 from .spec_agent import write_spec
 
 
@@ -28,7 +29,11 @@ def hire(request: str, run_id: str | None = None, nested: bool = False) -> dict:
         notes, report = None, None
         for attempt in range(1, config.MAX_BUILD_RETRIES + 2):
             module = build(spec, notes, attempt, run_id)
+            rev = review(spec, module, run_id)
             report = audition(spec["name"], module, run_id)
+            report["review"] = {c["name"]: c["passed"] for c in rev["checks"]}
+            report["notes"] = rev["notes"] + report["notes"]
+            report["passed"] = report["passed"] and rev["passed"]
             if report["passed"]:
                 entry = deploy(spec, report, run_id)
                 emit(run_id, top, "end", "Deployed", data={"module": entry})

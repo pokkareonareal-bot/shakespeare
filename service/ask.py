@@ -21,7 +21,7 @@ import re
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from core import config, llm, memory, registry, runtime
+from core import config, learning as learn, llm, memory, registry, runtime
 from core.events import emit, new_run
 from factory.pipeline import hire
 from qa import arena, claims, rules, slop, suite, writingbench
@@ -318,7 +318,8 @@ def log_engagement(module: str, brief: str, text: str, impressions: int, engagem
         "sent": int(impressions), "positive": int(engagements),
         "randomized": False, "ts": time.time()})
     rate = engagements / impressions * 1000 if impressions else 0
-    return {"saved": True, "per_1k": round(rate, 1), "queued": queued}
+    pairs = len(learn.engagement_pairs(learn.engagement_rows(module)))
+    return {"saved": True, "per_1k": round(rate, 1), "queued": queued, "pairs": pairs}
 
 
 def learning(module: str) -> dict:
@@ -328,7 +329,7 @@ def learning(module: str) -> dict:
     hist_path = config.TRAINING_DIR / "adapters.json"
     hist = json.loads(hist_path.read_text(encoding="utf-8")).get(signal, {}) if hist_path.exists() else {}
     fname = "engagement.jsonl" if signal == "engagement" else "edits.jsonl"
-    return {"signal": signal, "queued": _count(fname, module), "history": hist}
+    return {"signal": signal, "queued": _count(fname, module), "history": hist, **learn.summary(module, signal)}
 
 
 if __name__ == "__main__":

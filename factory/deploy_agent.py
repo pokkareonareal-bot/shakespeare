@@ -9,7 +9,7 @@ from core.events import emit
 def deploy(spec: dict, report: dict, run_id: str | None = None) -> dict:
     entry = registry.register(spec["name"], {
         "title": spec.get("title"), "task": spec.get("task"), "channel": spec.get("channel"),
-        "metric": spec.get("metric"), "path": f"modules/{spec['name']}/",
+        "metric": spec.get("metric"), "path": f"modules/{spec['name']}/", "review": report.get("review"),
         "audition": {k: report[k] for k in ("slop", "baseline_slop", "unsupported_claims",
                                              "baseline_unsupported_claims")},
     })

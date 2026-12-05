@@ -2,7 +2,7 @@
 prompt template, call the writer model, return drafts plus the exact prompt."""
 from __future__ import annotations
 
-from . import config, llm, memory, registry
+from . import config, learning, llm, memory, registry
 from .events import emit
 
 
@@ -30,8 +30,15 @@ def format_rules(spec: dict) -> str:
     return "\n".join(lines)
 
 
+SOCIAL = {"instagram", "x", "twitter", "linkedin", "tiktok", "facebook", "threads", "social"}
+
+
+def signal_for(spec: dict) -> str:
+    return "engagement" if (spec.get("channel") or "").lower() in SOCIAL else "edits"
+
+
 def build_messages(spec: dict, template: str, brief: str, facts: list[memory.Fact],
-                   notes: str = "") -> list[dict]:
+                   notes: str = "", exemplars: list[dict] | None = None) -> list[dict]:
     system = (f"You are the {spec.get('title', spec['name'])} writer for {config.BRAND_NAME}. "
               "Write like a person who works there. Output only the finished text.")
     user = template.format_map(SafeDict(
@@ -41,6 +48,10 @@ def build_messages(spec: dict, template: str, brief: str, facts: list[memory.Fac
         format=spec.get("output_format", ""),
         brand=config.BRAND_NAME,
     ))
+    if exemplars:
+        user += ("\n\nWhat has worked before for this company. Match the voice and structure. "
+                 "Do not copy sentences, and use only facts from the list above:\n" +
+                 "\n".join(f"Example {i + 1} ({e['why']}):\n{e['text']}" for i, e in enumerate(exemplars)))
     if notes:
         user += f"\n\nAudition notes from the last attempt (fix these):\n{notes}"
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
@@ -58,7 +69,16 @@ def run_module(name: str, brief: str, n: int | None = None, run_id: str | None =
         facts = list(extra_facts) + [f for f in facts if f.id not in ids]
     emit(run_id, "memory", "done", f"{len(facts)} facts from {used}",
          data={"backend": used, "facts": [f.__dict__ for f in facts]})
-    messages = build_messages(spec, template, brief, facts)
+    ex = []
+    if module is None:  # deployed agents only; not while the factory is still testing a build
+        try:
+            ex = learning.exemplars(name, signal_for(spec))
+        except Exception:
+            ex = []
+    if ex:
+        emit(run_id, "learning", "done", f"{len(ex)} learned example(s) added to the prompt",
+             data={"count": len(ex), "signal": signal_for(spec), "why": [e["why"] for e in ex]})
+    messages = build_messages(spec, template, brief, facts, exemplars=ex)
     emit(run_id, "musician", "prompt", f"Prompt for agent '{name}'",
          data={"module": name, "messages": messages, "fact_ids": [f.id for f in facts]})
     drafts = []

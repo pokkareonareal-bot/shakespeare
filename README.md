@@ -100,6 +100,8 @@ cp .env.example .env          # add OPENAI_API_KEY (without it: MOCK mode, canne
 python app.py
 ```
 
+**No setup needed to look around.** GBrain is optional: the same company facts ship in `data/brand/facts.json` (25 facts, each with a source and a date), and the app uses that file automatically when GBrain is not installed. `data/brand/gbrain/` holds the same facts as the Markdown pages GBrain imports. Without an API key the app runs in mock mode with canned text, and `python -m pytest -q` runs the whole factory end to end.
+
 - http://localhost:8000: compose. Projects are tabs across the top; each project's emails and posts are on the left (+ Add to create one); everything generated is on the right (click a card to expand it, see the prompt that produced it, and switch between earlier versions). Pick an item, say what it should do (Tab accepts the suggestion), Enter writes. Hover any underlined fact to see its source in company memory. Edit the text, then Approve: your edit becomes a training pair. Posts log engagement after approval.
 - http://localhost:8000/agents: what each agent knows and learns from: its facts from company memory by topic and source, posts with logged engagement, the writer's edits shown as a diff, how the factory built it, and its LoRA status
 - http://localhost:8000/ask: the simple "What are you looking for?" page

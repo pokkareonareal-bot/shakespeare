@@ -6,3 +6,4 @@ venv/
 runs/
 .DS_Store
 training/adapters/*/
+training/feedback/

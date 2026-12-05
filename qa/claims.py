@@ -13,8 +13,8 @@ import re
 from core import config, llm
 from core.memory import Fact
 
-NUM = re.compile(r"\d[\d,.]*")
-BANNED_CLAIMS = re.compile(r"\b(organic|best (?:coffee|in|roaster)|no\.? ?1|number one|award[- ]winning|#1)\b", re.I)
+NUM = re.compile(r"\d[\d,.]*%?")
+BANNED_CLAIMS = re.compile(r"\b(organic|best\b[\w\s]{0,25}?\b(?:in|on)\s+(?:japan|tokyo|the world|town)|best (?:coffee|roaster)|no\.? ?1|number one|award[- ]winning|guaranteed)\b", re.I)
 
 
 def _numbers_in(s: str) -> set[str]:

@@ -15,7 +15,7 @@ MOCK = os.getenv("MOCK", "").lower() in ("1", "true", "yes") or not OPENAI_API_K
 # Model for the agents (spec, build, conductor, claim check).
 AGENT_MODEL = os.getenv("AGENT_MODEL", "gpt-4.1-mini")
 
-# Model for the musicians (the writers). Point WRITER_BASE_URL at any
+# Model for the writing agents. Point WRITER_BASE_URL at any
 # OpenAI-compatible server to run a local model, e.g. Ollama:
 #   WRITER_BASE_URL=http://localhost:11434/v1   WRITER_MODEL=qwen2.5:3b
 # This slot is where a per-brand LoRA adapter plugs in (see training/).

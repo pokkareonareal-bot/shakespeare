@@ -1,4 +1,4 @@
-"""The orchestra's seating chart: which musicians (modules) are deployed."""
+"""Which agents (modules) are deployed."""
 from __future__ import annotations
 
 import json

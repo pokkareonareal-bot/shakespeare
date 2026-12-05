@@ -72,6 +72,7 @@ def main() -> None:
     ap.add_argument("--version", required=True)
     ap.add_argument("--current", required=True)
     ap.add_argument("--candidate", required=True)
+    ap.add_argument("--signal", default="edits", choices=["edits", "engagement"])
     args = ap.parse_args()
     cur, cand = measure(load(args.current)), measure(load(args.candidate))
     ok, reasons = gate(cur, cand)
@@ -79,11 +80,12 @@ def main() -> None:
     print("candidate", cand)
     print("PROMOTE" if ok else "ROLL BACK: " + "; ".join(reasons))
 
-    reg = json.loads(ADAPTERS.read_text(encoding="utf-8")) if ADAPTERS.exists() else {"versions": []}
-    reg.setdefault("module", args.module)
-    reg["versions"].append({"version": args.version, "status": "promoted" if ok else "rolled_back",
-                            "note": "passed gate" if ok else "; ".join(reasons), "metrics": cand,
-                            "simulated": False})
+    reg = json.loads(ADAPTERS.read_text(encoding="utf-8")) if ADAPTERS.exists() else {}
+    hist = reg.setdefault(args.signal, {"versions": []})
+    hist["versions"].append({"version": args.version, "module": args.module,
+                             "status": "promoted" if ok else "rolled_back",
+                             "note": "passed gate" if ok else "; ".join(reasons), "metrics": cand,
+                             "simulated": False})
     ADAPTERS.write_text(json.dumps(reg, indent=2), encoding="utf-8")
 
 

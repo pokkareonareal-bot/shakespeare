@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shakespeare · comparison</title>
+<link rel="stylesheet" href="/ui/mono.css">
+<style>
+  main { max-width: 1400px; margin: 0 auto; padding: 56px 48px 100px; }
+  h1 { font: 200 56px/1.05 var(--sans); letter-spacing: -.02em; margin: 14px 0 40px; }
+  .ask { display: flex; align-items: center; gap: 24px; border-bottom: 1px solid var(--faint); }
+  .ask:focus-within { border-color: var(--fg); }
+  .ask input { flex: 1; background: none; border: 0; outline: none; color: var(--fg); font: 300 22px var(--sans); padding: 12px 0; }
+  .ask .btn { margin-bottom: 8px; }
+  .progress { font: 400 12px var(--mono); color: var(--dim); letter-spacing: .1em; text-transform: uppercase; margin: 16px 0 0; min-height: 20px; }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 48px; border-top: 1px solid var(--line); }
+  .col { padding: 28px 28px 28px 0; border-right: 1px solid var(--line); min-height: 320px; }
+  .col + .col { padding-left: 28px; }
+  .col:last-child { border-right: 0; }
+  .col .who { display: flex; justify-content: space-between; align-items: baseline; }
+  .col .who input { background: none; border: 0; color: var(--dim); font: 500 11px var(--mono); letter-spacing: .18em; text-transform: uppercase; outline: none; width: 70%; }
+  .score { font: 200 88px/1 var(--sans); letter-spacing: -.03em; margin: 22px 0 4px; }
+  .sub { font: 400 11px var(--mono); color: var(--dim); letter-spacing: .14em; text-transform: uppercase; }
+  .sub b { color: var(--fg); font-weight: 500; }
+  .txt { margin-top: 26px; font: 300 16px/1.65 var(--sans); white-space: pre-wrap; }
+  .col.ours .score { font-weight: 300; }
+  textarea { width: 100%; min-height: 220px; margin-top: 26px; background: none; color: var(--fg); border: 1px solid var(--line); font: 300 15px/1.6 var(--sans); padding: 12px; outline: none; resize: vertical; }
+  textarea:focus { border-color: var(--faint); }
+  .flags { margin-top: 14px; font: 400 12px var(--mono); color: var(--dim); }
+  .bars { margin-top: 64px; border-top: 1px solid var(--line); padding-top: 32px; display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+  .bar { display: grid; grid-template-columns: 240px 1fr 60px; gap: 16px; align-items: center; margin: 14px 0; font-size: 15px; }
+  .bar .t { height: 2px; background: var(--line); position: relative; }
+  .bar .f { position: absolute; left: 0; top: -3px; height: 8px; background: var(--fg); transition: width .8s ease; }
+  .bar.dim .f { background: var(--faint); }
+  .bar .v { font: 400 14px var(--mono); text-align: right; }
+  .method { margin-top: 56px; font-size: 13px; color: var(--dim); max-width: 900px; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="wordmark" href="/">Shakespeare</a>
+  <span class="status">Comparison</span>
+  <nav><a href="/">Write</a><a href="/architecture">Architecture</a><a class="on" href="/comparison">Comparison</a></nav>
+</header>
+
+<main>
+  <div class="label">Same brief · same company facts</div>
+  <h1>Plain model vs. a Shakespeare agent</h1>
+  <form class="ask" id="form" autocomplete="off">
+    <input id="q" value="Instagram caption for the Low Tide cold brew launch">
+    <button class="btn" type="submit" id="go">Compare</button>
+  </form>
+  <div class="progress" id="progress"></div>
+
+  <div class="cols">
+    <div class="col" id="colBase"><div class="who"><span class="label">Plain model</span></div><div class="score">—</div><div class="sub">slop · lower is better</div></div>
+    <div class="col ours" id="colOurs"><div class="who"><span class="label">Shakespeare agent</span></div><div class="score">—</div><div class="sub">slop · lower is better</div></div>
+    <div class="col" id="colOther">
+      <div class="who"><input id="otherName" value="Paste another model"><button class="btn ghost" id="score">Score</button></div>
+      <div class="score" id="otherScore">—</div><div class="sub" id="otherSub">slop · lower is better</div>
+      <textarea id="otherText" placeholder="Paste ChatGPT's or Claude's output for the same brief"></textarea>
+      <div class="flags" id="otherFlags"></div>
+    </div>
+  </div>
+
+  <div class="bars" id="bars" hidden>
+    <div><div class="label">Mean slop score · all briefs</div><div id="bSlop"></div></div>
+    <div><div class="label">Unsupported claims · all briefs</div><div id="bClaims"></div></div>
+  </div>
+
+  <p class="method">Slop score uses EQ-Bench's published slop-score formula (MIT): 60% overused words, 25% "not X, but Y" patterns, 15% overused trigrams, scaled 0–100 against their model leaderboard, plus our list of marketing clichés. Unsupported claims: numbers or claims that no fact in company memory backs. Both systems get the same brief and the same facts.</p>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function highlight(text, hits) {
+  text = String(text || "");
+  const sp = (hits || []).map((h) => [h.start, h.end]).sort((a, b) => a[0] - b[0]), m = [];
+  for (const [s, e] of sp) { const l = m[m.length - 1]; if (l && s <= l[1]) l[1] = Math.max(l[1], e); else m.push([s, e]); }
+  let out = "", p = 0;
+  for (const [s, e] of m) { out += esc(text.slice(p, s)) + '<mark class="slop">' + esc(text.slice(s, e)) + "</mark>"; p = e; }
+  return out + esc(text.slice(p));
+}
+function flags(r) {
+  const f = (r.unsupported || []).map((u) => "× " + esc(u.claim)).concat((r.violations || []).map((v) => "× " + esc(v)));
+  return f.length ? `<div class="flags">${f.join("<br>")}</div>` : "";
+}
+function fill(id, label, r) {
+  $(id).innerHTML = `<div class="who"><span class="label">${label}</span></div><div class="score">${r.slop}</div>
+    <div class="sub">slop · unsupported claims <b>${(r.unsupported || []).length}</b> · rule breaks <b>${(r.violations || []).length}</b></div>
+    <div class="txt">${highlight(r.text, r.hits)}</div>${flags(r)}`;
+}
+
+const LABELS = { router: "Routing", factory: "Deploying a new agent", spec: "Spec", build: "Build", audition: "Testing", deploy: "Deploy",
+  memory: "Reading company memory", write: "Writing", cleanup: "Cleaning up once", compare: "Plain model" };
+async function follow(id) {
+  let since = 0;
+  for (;;) {
+    const evs = await (await fetch(`/api/runs/${id}/events?since=${since}`)).json();
+    for (const ev of evs) {
+      since = ev.i + 1;
+      if (LABELS[ev.station]) $("#progress").textContent = LABELS[ev.station] + " …";
+      if (ev.station === "compare") { fill("#colBase", "Plain model", ev.data.baseline); fill("#colOurs", "Shakespeare agent", ev.data.ours); }
+      if (ev.station === "run" && ev.status === "fail") { $("#progress").textContent = ev.title; return done(); }
+      if (ev.station === "run" && ev.status === "end") { $("#progress").textContent = "Done"; return done(); }
+    }
+    await new Promise((r) => setTimeout(r, 400));
+  }
+}
+function done() { $("#go").disabled = false; }
+$("#form").onsubmit = async (e) => {
+  e.preventDefault();
+  $("#go").disabled = true; $("#progress").textContent = "Starting …";
+  const r = await fetch("/api/compare", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ request: $("#q").value }) });
+  follow((await r.json()).run_id);
+};
+$("#score").onclick = async () => {
+  const text = $("#otherText").value.trim();
+  if (!text) return $("#otherText").focus();
+  const r = await (await fetch("/api/score", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) })).json();
+  $("#otherScore").textContent = r.slop;
+  $("#otherSub").innerHTML = `slop · unsupported claims <b>${(r.unsupported || []).length}</b>`;
+  const ta = $("#otherText");
+  const div = document.createElement("div"); div.className = "txt"; div.innerHTML = highlight(r.text, r.hits);
+  div.title = "Click to edit"; div.onclick = () => { div.replaceWith(ta); };
+  ta.replaceWith(div);
+  $("#otherFlags").innerHTML = flags(r);
+};
+
+async function bench() {
+  const b = await (await fetch("/api/bench")).json();
+  if (!b.systems) return;
+  $("#bars").hidden = false;
+  const row = (s, key, max) => `<div class="bar ${s.ours ? "" : "dim"}"><span>${esc(s.name)}</span><div class="t"><div class="f" style="width:${Math.max(1, (s[key] / (max || 1)) * 100)}%"></div></div><span class="v">${s[key]}</span></div>`;
+  $("#bSlop").innerHTML = b.systems.map((s) => row(s, "slop", 100)).join("");
+  const mc = Math.max(...b.systems.map((s) => s.unsupported_claims), 1);
+  $("#bClaims").innerHTML = b.systems.map((s) => row(s, "unsupported_claims", mc)).join("");
+}
+bench();
+</script>
+</body>
+</html>

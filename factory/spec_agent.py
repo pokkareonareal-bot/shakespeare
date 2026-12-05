@@ -32,7 +32,7 @@ def _all_tags() -> list[str]:
 
 
 def write_spec(request: str, run_id: str | None = None) -> dict:
-    emit(run_id, "spec", "start", "Writing the part (spec)", detail=request)
+    emit(run_id, "spec", "start", "Writing the spec", detail=request)
     rules = memory.rules_facts()
     spec = llm.chat_json([
         {"role": "system", "content": "You write precise specs for writing modules. Reply with JSON only."},

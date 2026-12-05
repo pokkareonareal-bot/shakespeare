@@ -1,4 +1,4 @@
-"""The audition (Stage 4: Testing & QA). A musician only gets a seat if it
+"""The test (Stage 4: Testing & QA). An agent is only deployed if it
 beats the plain model on the same briefs with the same facts.
 
 Pass = mean slop <= quality_bar.max_slop

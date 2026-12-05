@@ -1,43 +1,77 @@
 {
-  "module": "cold-sales-email",
-  "metric": "positive reply rate",
   "simulated": true,
   "note": "SIMULATED history to show the loop. Real entries are appended by training/eval_gate.py.",
-  "versions": [
-    {
-      "version": "v0",
-      "status": "baseline",
-      "outcome_rate": 0.041,
-      "note": "prompt only (from the factory)",
-      "simulated": true
-    },
-    {
-      "version": "v1",
-      "status": "promoted",
-      "outcome_rate": 0.049,
-      "note": "LoRA r16 \u00b7 412 pairs",
-      "simulated": true
-    },
-    {
-      "version": "v2",
-      "status": "promoted",
-      "outcome_rate": 0.052,
-      "note": "LoRA r16 \u00b7 655 pairs",
-      "simulated": true
-    },
-    {
-      "version": "v3",
-      "status": "rolled_back",
-      "outcome_rate": 0.038,
-      "note": "diversity fell 22%",
-      "simulated": true
-    },
-    {
-      "version": "v4",
-      "status": "promoted",
-      "outcome_rate": 0.056,
-      "note": "diversity penalty added",
-      "simulated": true
-    }
-  ]
+  "engagement": {
+    "metric": "saves per 1,000 impressions",
+    "source": "post engagement",
+    "versions": [
+      {
+        "version": "v0",
+        "status": "baseline",
+        "value": 8.1,
+        "note": "prompt only, from the factory"
+      },
+      {
+        "version": "v1",
+        "status": "promoted",
+        "value": 9.4,
+        "note": "LoRA r16 \u00b7 380 pairs"
+      },
+      {
+        "version": "v2",
+        "status": "promoted",
+        "value": 10.2,
+        "note": "LoRA r16 \u00b7 610 pairs"
+      },
+      {
+        "version": "v3",
+        "status": "rolled_back",
+        "value": 7.7,
+        "note": "drifted toward clickbait"
+      },
+      {
+        "version": "v4",
+        "status": "promoted",
+        "value": 11.0,
+        "note": "slop + claim filter on winners"
+      }
+    ]
+  },
+  "edits": {
+    "metric": "% of words the writer changes (lower is better)",
+    "source": "writer edits",
+    "lower_is_better": true,
+    "versions": [
+      {
+        "version": "v0",
+        "status": "baseline",
+        "value": 31,
+        "note": "prompt only, from the factory"
+      },
+      {
+        "version": "v1",
+        "status": "promoted",
+        "value": 24,
+        "note": "LoRA r16 \u00b7 140 edit pairs"
+      },
+      {
+        "version": "v2",
+        "status": "promoted",
+        "value": 18,
+        "note": "LoRA r16 \u00b7 290 edit pairs"
+      },
+      {
+        "version": "v3",
+        "status": "rolled_back",
+        "value": 21,
+        "note": "voice drift: sentences 40% longer"
+      },
+      {
+        "version": "v4",
+        "status": "promoted",
+        "value": 14,
+        "note": "voice gate added"
+      }
+    ]
+  }
 }

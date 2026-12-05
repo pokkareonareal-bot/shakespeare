@@ -13,7 +13,7 @@ REQUIRED = ["{brief}", "{facts}", "{rules}"]
 
 def build(spec: dict, notes: list[str] | None = None, attempt: int = 1,
           run_id: str | None = None) -> dict:
-    emit(run_id, "build", "start", f"Training the player (build attempt {attempt})")
+    emit(run_id, "build", "start", f"Building the agent (attempt {attempt})")
     fix = ("\n\nThe last version failed its audition. Fix these problems:\n- " + "\n- ".join(notes)) if notes else ""
     template = llm.chat([
         {"role": "system", "content": "You write prompt templates for a writing model. Output only the template."},

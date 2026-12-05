@@ -1,4 +1,4 @@
-"""One place that talks to models. Agents use AGENT_MODEL; musicians use the
+"""One place that talks to models. Factory agents use AGENT_MODEL; writing agents use the
 writer slot (OpenAI, or any OpenAI-compatible local server such as Ollama)."""
 from __future__ import annotations
 

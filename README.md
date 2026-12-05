@@ -1,32 +1,41 @@
-# Shakespeare: a writing orchestra that learns from results
+# Shakespeare: self-improving writing agents, built by a software factory
 
-**An AI software factory that builds writing agents for your company, then makes them prove they write better than a plain model.**
-
-Each writing module is a musician: Instagram captions, cold sales emails, and so on. A **conductor** decides who plays each request. A **factory** hires new musicians on demand: it writes the part (spec), trains the player (build), auditions them against a plain model on a published slop benchmark (QA), and gives them a seat (deploy). **GBrain** is the company memory: every fact a musician uses has a source and a date.
+**Ask for any piece of writing. If no agent can write it yet, a software factory builds, tests and deploys one. Every agent writes from company facts, cleans up its own slop, and keeps improving from real results: captions from engagement, emails from the writer's edits.**
 
 YC Requests for Startups (Winter 2027): **LLMs That Write Well** · **Own Your Intelligence**
+
+## How it works
+
+1. **Ask**: "What are you looking for?" ("Instagram caption for the Low Tide launch")
+2. **Route**: the router finds the agent for that kind of writing.
+3. **Deploy if needed**: the software factory builds a new agent: spec → build → test against a plain model → deploy. Failed tests go back to build with notes.
+4. **Write**: the agent writes from facts in company memory (GBrain), each with a source and a date.
+5. **Clean once**: one cleanup pass removes slop, unsupported claims and broken brand rules.
+6. **Learn**: captions log engagement; emails save the writer's edits as "edited beats draft" pairs. Both feed LoRA training with DPO, gated by an eval that promotes or rolls back.
 
 ## Software lifecycle stages automated
 
 | Stage | Station | Status |
 |---|---|---|
-| 1. Specification | Spec agent turns "we need a cold email writer" into a module spec with rules, metric and test briefs | Real |
-| 3. Code generation | Build agent generates the module (prompt template + config) and rebuilds from audition notes | Real |
-| 4. Testing & QA | Audition: EQ-Bench slop score, claim check against company memory, brand rules, vs plain model | Real |
-| 6. Deployment | Deploy agent registers the module; conductor and API can call it | Real |
-| 7–8. Operations & maintenance | Outcomes → preference pairs → LoRA (DPO) → eval gate → promote or roll back | Code in `training/`, **not trained today; results simulated** |
+| 1. Specification | Spec agent turns a request into an agent spec: rules, metric, learning signal, test briefs | Real |
+| 3. Code generation | Build agent generates the agent (prompt template + config) and rebuilds from test notes | Real |
+| 4. Testing & QA | Test: EQ-Bench slop score, claim check against company memory, brand rules; must beat a plain model | Real |
+| 6. Deployment | Deploy agent registers the agent; the router and API can call it | Real |
+| 7–8. Operations & maintenance | Engagement + writer edits captured → preference pairs → LoRA (DPO) → eval gate → promote or roll back | Capture and pair-building real; **training not run today; adapter history simulated** |
 
 ## Run it
 
 ```bash
 pip install -r requirements.txt
 cp .env.example .env          # add OPENAI_API_KEY (without it: MOCK mode, canned outputs)
-python app.py                 # http://localhost:8000  (architecture: /architecture)
-
-# or from the terminal
-python -m factory.pipeline "We need an Instagram caption writer"
-python -m conductor.conductor "Launch week for our new cold brew"
+python app.py
 ```
+
+- http://localhost:8000: ask for writing
+- http://localhost:8000/architecture: step-by-step architecture (→ / space)
+- http://localhost:8000/comparison: same brief, plain model vs our agent, plus a column to paste and score any other model's output
+
+Terminal: `python -m service.ask "Cold email to an office manager in Shibuya"`
 
 ### Company memory with GBrain
 
@@ -41,12 +50,13 @@ With `MEMORY_BACKEND=auto`, the app uses GBrain when the CLI is installed and fa
 
 ### Local writer model
 
-The writer slot speaks the OpenAI API, so a local model is a config change (e.g. Ollama): `WRITER_BASE_URL=http://localhost:11434/v1`, `WRITER_MODEL=qwen2.5:3b`. That slot is where per-brand LoRA adapters plug in.
+The writer slot speaks the OpenAI API, so a local model is a config change (e.g. Ollama): `WRITER_BASE_URL=http://localhost:11434/v1`, `WRITER_MODEL=qwen2.5:3b`. That slot is where per-agent LoRA adapters plug in (`training/`).
 
 ## Real vs simulated
 
-- **Real:** spec, build, audition, deploy, conductor, GBrain memory, slop score, claim check, comparison benchmark.
-- **Simulated (labeled in the UI):** outcome data and the adapter history in the rehearsal strip. The training code is real and runnable on a GPU; we did not train during the hackathon.
+- **Real:** router, spec/build/test/deploy factory, GBrain memory, slop score, claim check, cleanup pass, comparison, engagement and edit capture (`training/feedback/`), pair building, eval gate.
+- **Not run today:** LoRA + DPO training (`training/train_lora_dpo.py`, needs a GPU).
+- **Simulated, labeled in the UI:** adapter history (`training/adapters.json`) and `training/outcomes_simulated.jsonl`.
 - **Demo brand:** Tidepool Roasters is fictional.
 
 ## The benchmark

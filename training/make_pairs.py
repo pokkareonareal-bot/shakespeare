@@ -13,7 +13,12 @@ Safeguards (from the plan):
   - the winner must pass the claim check and slop bar, so we never train on
     clickbait or invented facts that happened to get replies
 
+Writer edits (emails, documents): the writer's edited version is "chosen",
+the agent's draft is "rejected". Edits are the strongest signal we get
+(preference: writer-edited > model-edited > model-generated).
+
   python -m training.make_pairs training/outcomes_simulated.jsonl
+  python -m training.make_pairs --edits training/feedback/edits.jsonl
 """
 from __future__ import annotations
 
@@ -45,6 +50,18 @@ def prompt_for(module: str, brief: str) -> list[dict]:
         return runtime.build_messages(m["spec"], m["template"], brief, facts)
     except FileNotFoundError:
         return [{"role": "user", "content": brief}]
+
+
+def pairs_from_edits(path: str) -> None:
+    rows = [json.loads(l) for l in Path(path).read_text(encoding="utf-8").splitlines() if l.strip()]
+    pairs = [{"prompt": prompt_for(r["module"], r["brief"]),
+              "chosen": [{"role": "assistant", "content": r["edited"]}],
+              "rejected": [{"role": "assistant", "content": r["original"]}],
+              "weight": 1.0, "source": "writer_edit", "module": r["module"]}
+             for r in rows if r.get("changed", 0) > 0.02]
+    out = OUT.with_name("pairs_edits.jsonl")
+    out.write_text("\n".join(json.dumps(p, ensure_ascii=False) for p in pairs) + "\n", encoding="utf-8")
+    print(f"{len(rows)} edits -> {len(pairs)} pairs -> {out}")
 
 
 def main(path: str) -> None:
@@ -79,4 +96,7 @@ def main(path: str) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).parent / "outcomes_simulated.jsonl"))
+    if len(sys.argv) > 2 and sys.argv[1] == "--edits":
+        pairs_from_edits(sys.argv[2])
+    else:
+        main(sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).parent / "outcomes_simulated.jsonl"))

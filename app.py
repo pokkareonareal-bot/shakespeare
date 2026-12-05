@@ -1,6 +1,11 @@
-"""Web server for the UI. Run:  python app.py   then open http://localhost:8000
+"""Web server. Run:  python app.py   then open http://localhost:8000
 
-The UI never calls models itself. It starts runs and reads their event logs.
+Pages
+  /              ask: "What are you looking for?"
+  /architecture  step-by-step architecture (for the video)
+  /comparison    same brief, plain model vs our agent (for the slides)
+
+The pages never call models themselves. They start runs and read the event logs.
 """
 from __future__ import annotations
 
@@ -13,12 +18,12 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from conductor.conductor import perform
 from core import config, memory, registry
 from core.events import new_run, read_events
-from factory.pipeline import hire
+from qa import claims, slop
+from service import ask as svc
 
-app = FastAPI(title="Shakespeare: a writing orchestra")
+app = FastAPI(title="Shakespeare: self-improving writing agents")
 UI = config.ROOT / "ui"
 
 
@@ -26,12 +31,31 @@ class Req(BaseModel):
     request: str
 
 
-def _start(kind: str, fn, text: str) -> dict:
+class Edit(BaseModel):
+    agent: str
+    brief: str
+    original: str
+    edited: str
+
+
+class Engagement(BaseModel):
+    agent: str
+    brief: str
+    text: str
+    impressions: int
+    engagements: int
+
+
+class Text(BaseModel):
+    text: str
+
+
+def _start(kind: str, text: str, **kw) -> dict:
     run_id = new_run(kind, text)
 
     def go():
         try:
-            fn(text, run_id)
+            svc.ask(text, run_id, **kw)
         except Exception as e:  # already logged as an event
             print("run failed:", e)
 
@@ -39,14 +63,14 @@ def _start(kind: str, fn, text: str) -> dict:
     return {"run_id": run_id}
 
 
-@app.post("/api/hire")
-def api_hire(r: Req):
-    return _start("hire", hire, r.request)
+@app.post("/api/ask")
+def api_ask(r: Req):
+    return _start("ask", r.request)
 
 
-@app.post("/api/perform")
-def api_perform(r: Req):
-    return _start("perform", perform, r.request)
+@app.post("/api/compare")
+def api_compare(r: Req):
+    return _start("compare", r.request, compare=True)
 
 
 @app.get("/api/runs/{run_id}/events")
@@ -54,9 +78,37 @@ def api_events(run_id: str, since: int = 0):
     return read_events(run_id, since)
 
 
-@app.get("/api/modules")
-def api_modules():
-    return registry.load()
+@app.post("/api/feedback/edit")
+def api_edit(e: Edit):
+    return svc.log_edit(e.agent, e.brief, e.original, e.edited)
+
+
+@app.post("/api/feedback/engagement")
+def api_engagement(e: Engagement):
+    return svc.log_engagement(e.agent, e.brief, e.text, e.impressions, e.engagements)
+
+
+@app.get("/api/learning/{agent}")
+def api_learning(agent: str):
+    return svc.learning(agent)
+
+
+@app.post("/api/score")
+def api_score(t: Text):
+    s = slop.score(t.text)
+    return {"text": t.text, "slop": s["score"], "hits": s["hits"],
+            "unsupported": claims.check(t.text, memory.load_facts())["unsupported"]}
+
+
+@app.get("/api/agents")
+def api_agents():
+    reg = registry.load()
+    for name, m in reg.items():
+        try:
+            m["signal"] = svc.learning_signal(registry.load_module(name)["spec"])
+        except FileNotFoundError:
+            m["signal"] = "edits"
+    return reg
 
 
 @app.get("/api/status")
@@ -66,18 +118,10 @@ def api_status():
             "memory": memory.backend()}
 
 
-def _json_file(path):
-    return JSONResponse(json.loads(path.read_text(encoding="utf-8")) if path.exists() else {})
-
-
 @app.get("/api/bench")
 def api_bench():
-    return _json_file(config.BENCH_DIR / "results.json")
-
-
-@app.get("/api/rehearsals")
-def api_rehearsals():
-    return _json_file(config.TRAINING_DIR / "adapters.json")
+    p = config.BENCH_DIR / "results.json"
+    return JSONResponse(json.loads(p.read_text(encoding="utf-8")) if p.exists() else {})
 
 
 @app.get("/")
@@ -88,6 +132,11 @@ def index():
 @app.get("/architecture")
 def architecture():
     return FileResponse(UI / "architecture.html")
+
+
+@app.get("/comparison")
+def comparison():
+    return FileResponse(UI / "comparison.html")
 
 
 app.mount("/ui", StaticFiles(directory=UI), name="ui")

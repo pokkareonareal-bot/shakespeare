@@ -1,4 +1,4 @@
-"""Runs a deployed musician (module): pull facts from memory, fill the module's
+"""Runs a deployed agent (module): pull facts from memory, fill the module's
 prompt template, call the writer model, return drafts plus the exact prompt."""
 from __future__ import annotations
 
@@ -55,7 +55,7 @@ def run_module(name: str, brief: str, n: int | None = None, run_id: str | None =
     emit(run_id, "memory", "done", f"{len(facts)} facts from {used}",
          data={"backend": used, "facts": [f.__dict__ for f in facts]})
     messages = build_messages(spec, template, brief, facts)
-    emit(run_id, "musician", "prompt", f"Conductor's part for '{name}'",
+    emit(run_id, "musician", "prompt", f"Prompt for agent '{name}'",
          data={"module": name, "messages": messages, "fact_ids": [f.id for f in facts]})
     drafts = []
     for _ in range(n or cfg.get("n_variants", 1)):

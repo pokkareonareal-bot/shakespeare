@@ -6,9 +6,11 @@ Change these only together. Everything else is free to change.
 
 | Folder | Owner | What |
 |---|---|---|
-| `factory/`, `conductor/` | Person A | Spec, build, deploy agents; the hire loop; the conductor |
-| `core/`, `qa/`, `bench/` | Person B | Memory (GBrain/JSON), runtime, slop score, claim check, audition, comparison benchmark |
-| `ui/`, `app.py`, `training/` | Claude | UI, architecture page, LoRA/DPO training code |
+| `factory/` | Person A | Spec, build, test, deploy: the software factory |
+| `core/`, `qa/`, `bench/` | Person B | Memory (GBrain/JSON), runtime, slop score, claim check, test (audition), benchmark |
+| `service/`, `ui/`, `app.py`, `training/` | Claude | Ask flow (route, write, clean once, learning signals), pages, LoRA/DPO training code |
+
+`conductor/` is the older multi-agent entry point; the UI now uses `service/ask.py`.
 
 Only edit your own folders. Pull before you push.
 
@@ -53,8 +55,14 @@ qa.claims.check(text, facts) -> {"claims": [...], "unsupported": [{claim, why, l
 qa.audition.audition(name, module, run_id) -> {"passed", "slop", "baseline_slop",
     "unsupported_claims", "baseline_unsupported_claims", "violations", "notes": [str]}
 factory.pipeline.hire(request, run_id=None) -> {"run_id", "passed", "module", "report"}
-conductor.conductor.perform(request, run_id=None) -> {"run_id", "results"}
+factory.pipeline.hire(request, run_id=None, nested=False)   # nested=True inside another run
+service.ask.ask(request, run_id=None, compare=False) -> {"agent", "signal", "text", "slop", "hits",
+    "unsupported", "violations", "facts", ["baseline"]}
+service.ask.log_edit(agent, brief, original, edited)          # -> training/feedback/edits.jsonl
+service.ask.log_engagement(agent, brief, text, impressions, engagements)  # -> training/feedback/engagement.jsonl
 ```
+
+Learning signal per agent: `engagement` if the spec's channel is social (instagram, x, linkedin, tiktok...), else `edits`.
 
 ## 4. Events (the UI reads only these)
 
@@ -63,6 +71,12 @@ conductor.conductor.perform(request, run_id=None) -> {"run_id", "results"}
 | station | status | data |
 |---|---|---|
 | `run` | start / end / fail | `{mock}` |
+| `factory` | start / end / fail | factory run inside an ask (does not end the run) |
+| `router` | done | `{agent, new}` |
+| `write` | done | `{drafts: [{text, slop, hits, unsupported, violations}]}` |
+| `cleanup` | done | `{before, after, problems}` |
+| `compare` | done | `{ours, baseline, brief}` |
+| `result` | done | the ask result |
 | `spec` | start / done | `{spec}` |
 | `build` | start / done | `{template, config}` |
 | `audition` | start / compare / done / fail | compare: `{brief, ours, baseline, messages}`; done/fail: report |
@@ -73,12 +87,12 @@ conductor.conductor.perform(request, run_id=None) -> {"run_id", "results"}
 
 `ours` / `baseline` in a compare event: `{text, slop, slop_eqbench_lists, hits, unsupported, violations}`.
 
-## 5. Files the UI reads
+## 5. Files the pages read
 
-- `bench/results.json`: comparison benchmark (written by `bench/run_bench.py`)
-- `training/adapters.json`: adapter versions for the rehearsal strip (simulated today)
+- `bench/results.json`: aggregate bars on /comparison (written by `bench/run_bench.py`)
+- `training/adapters.json`: adapter history per learning signal (`engagement`, `edits`); simulated today
 
-## 6. bench/results.json (Benchmark tab)
+## 6. bench/results.json (/comparison bars)
 
 ```json
 {

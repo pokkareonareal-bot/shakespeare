@@ -5,11 +5,13 @@ import re
 
 EMOJI = re.compile("[\U0001F300-\U0001FAFF☀-➿]")
 
+SIGNOFF = re.compile(r"^\s*(best|best regards|best wishes|all the best|cheers|thanks|regards)[,!.]?\s*$", re.I | re.M)
+
 
 def check(text: str, spec: dict) -> list[str]:
     r = spec.get("brand_rules", {})
     out = []
-    low = text.lower()
+    low = SIGNOFF.sub("", text).lower()  # "Best," as a sign-off is not a "best coffee" claim
     for w in r.get("banned_words", []):
         if re.search(r"\b" + re.escape(w.lower()) + r"\b", low):
             out.append(f"uses banned word '{w}'")

@@ -1,1 +1,118 @@
-<!doctype html><title>Shakespeare</title><p>UI coming in the next push. API is live at /api/status.</p>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shakespeare · a writing orchestra</title>
+<link rel="stylesheet" href="/ui/style.css">
+</head>
+<body>
+<div id="mockBanner" class="mock-banner" hidden>MOCK MODE · canned outputs, no model calls · add OPENAI_API_KEY to .env before recording</div>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo">S</div>
+    <div>
+      <h1>Shakespeare</h1>
+      <p class="sub">A writing orchestra for <span id="brandName">your company</span></p>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button class="tab active" data-view="stage">Stage</button>
+    <button class="tab" data-view="bench">Benchmark</button>
+    <a class="tab" href="/architecture" target="_blank">Architecture</a>
+  </nav>
+  <div class="pills" id="pills"></div>
+</header>
+
+<main>
+  <!-- STAGE VIEW -->
+  <section id="view-stage" class="view">
+    <div class="request card">
+      <input id="req" placeholder="What does your company need written?" autocomplete="off">
+      <button id="btnPerform" class="btn primary">Perform</button>
+      <button id="btnHire" class="btn">Hire a musician</button>
+      <div class="chips">
+        <span class="chip" data-kind="hire">We need an Instagram caption writer</span>
+        <span class="chip" data-kind="hire">We need a cold sales email writer for office managers</span>
+        <span class="chip" data-kind="perform">Launch week for our new Low Tide cold brew</span>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="col-main">
+        <div class="card stage">
+          <div class="card-head"><h2>The orchestra</h2><span class="muted" id="seatCount"></span></div>
+          <div class="podium" id="podium">
+            <div class="conductor-icon">
+              <svg viewBox="0 0 24 24"><path d="M4 20 L18 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="19" cy="5" r="1.6" fill="currentColor"/></svg>
+            </div>
+            <div>
+              <div class="label">Conductor</div>
+              <div class="muted small" id="conductorLine">Waiting for a request</div>
+            </div>
+          </div>
+          <div class="chairs" id="chairs"></div>
+        </div>
+
+        <div class="card" id="auditionCard" hidden>
+          <div class="card-head">
+            <h2>Audition <span class="stage-tag">Stage 4 · Testing &amp; QA</span></h2>
+            <div class="aud-nav" id="audNav"></div>
+          </div>
+          <div class="brief-line" id="audBrief"></div>
+          <div class="versus">
+            <div class="side" id="sideBase"></div>
+            <div class="side ours" id="sideOurs"></div>
+          </div>
+          <div class="verdict" id="verdict" hidden></div>
+        </div>
+
+        <div class="card" id="performCard" hidden>
+          <div class="card-head"><h2>Performance</h2><span class="muted small">best draft first · lower slop is better</span></div>
+          <div id="performance"></div>
+        </div>
+      </div>
+
+      <aside class="col-side">
+        <div class="card">
+          <div class="card-head"><h2>Factory line</h2><span class="muted small" id="attempt"></span></div>
+          <ol class="stations" id="stations"></ol>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Conductor's part</h2><span class="pill small" id="memPill">memory</span></div>
+          <p class="muted small">The exact prompt a musician receives. Highlighted lines are facts pulled from company memory, each with its source.</p>
+          <div class="prompt" id="prompt"><span class="muted">Nothing played yet.</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Rehearsals</h2><span class="sim">SIMULATED</span></div>
+          <p class="muted small">Outcome data → preference pairs → LoRA (DPO) → eval gate → promote or roll back. Training code in <code>training/</code>; not trained today.</p>
+          <div id="rehearsals"><span class="muted small">No adapter history yet.</span></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- BENCHMARK VIEW -->
+  <section id="view-bench" class="view" hidden>
+    <div class="card">
+      <div class="card-head"><h2>Benchmark</h2><span class="muted small" id="benchMeta"></span></div>
+      <p class="muted">Same briefs, same company facts. Slop score uses EQ-Bench's published formula (60% slop words, 25% "not X, but Y", 15% slop trigrams); 0 is clean, 100 is the sloppiest model on their leaderboard. Lower is better.</p>
+      <div class="bench-grid">
+        <div><h3>Slop score</h3><div id="benchSlop" class="bars"></div></div>
+        <div><h3>Unsupported claims</h3><div id="benchClaims" class="bars"></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Same brief, side by side</h2><div class="aud-nav" id="exNav"></div></div>
+      <div class="brief-line" id="exBrief"></div>
+      <div class="ex-cols" id="exCols"><span class="muted">Run <code>python -m bench.run_bench</code> to fill this in.</span></div>
+    </div>
+  </section>
+</main>
+
+<script src="/ui/app.js"></script>
+</body>
+</html>

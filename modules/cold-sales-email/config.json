@@ -1,0 +1,8 @@
+{
+  "temperature": 0.9,
+  "n_variants": 3,
+  "writer_model": "gpt-4.1-mini",
+  "writer_base_url": "openai",
+  "adapter": null,
+  "attempt": 1
+}

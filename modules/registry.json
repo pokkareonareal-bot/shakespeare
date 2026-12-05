@@ -1,0 +1,34 @@
+{
+  "instagram-captions": {
+    "title": "Instagram captions",
+    "task": "an Instagram caption",
+    "channel": "instagram",
+    "metric": "saves and shares per 1,000 impressions",
+    "path": "modules/instagram-captions/",
+    "audition": {
+      "slop": 1.2,
+      "baseline_slop": 85.3,
+      "unsupported_claims": 0,
+      "baseline_unsupported_claims": 0
+    },
+    "name": "instagram-captions",
+    "version": 1,
+    "deployed_at": "2026-12-05 16:40:06"
+  },
+  "cold-sales-email": {
+    "title": "Cold sales emails",
+    "task": "a cold sales email to an office manager",
+    "channel": "email",
+    "metric": "positive reply rate and meetings booked",
+    "path": "modules/cold-sales-email/",
+    "audition": {
+      "slop": 1.2,
+      "baseline_slop": 61.2,
+      "unsupported_claims": 0,
+      "baseline_unsupported_claims": 6
+    },
+    "name": "cold-sales-email",
+    "version": 1,
+    "deployed_at": "2026-12-05 16:40:19"
+  }
+}

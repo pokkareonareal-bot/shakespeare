@@ -1,0 +1,54 @@
+{
+  "name": "cold-sales-email",
+  "title": "Cold sales emails",
+  "task": "a cold sales email to an office manager",
+  "channel": "email",
+  "inputs": [
+    "brief",
+    "recipient"
+  ],
+  "output_format": "Subject line, then a 60-110 word email, one clear ask.",
+  "brand_rules": {
+    "banned_words": [
+      "artisanal",
+      "elevate",
+      "unlock",
+      "journey",
+      "game-changer",
+      "synergy",
+      "seamless",
+      "organic",
+      "best"
+    ],
+    "max_words": 130,
+    "allow_exclamation": false,
+    "allow_emoji": false,
+    "must_include": [
+      "one clear ask"
+    ],
+    "other": [
+      "Never open with 'I hope this email finds you well'."
+    ]
+  },
+  "fact_tags": [
+    "b2b",
+    "office",
+    "sales",
+    "offer",
+    "proof"
+  ],
+  "metric": "positive reply rate and meetings booked",
+  "quality_bar": {
+    "max_slop": 20,
+    "max_unsupported_claims": 0
+  },
+  "test_briefs": [
+    "Office manager at a 25-person architecture firm in Shibuya.",
+    "Head of operations at a 60-person startup in Yokohama.",
+    "Follow-up to someone who downloaded our office coffee price sheet.",
+    "A design agency that just moved into a new office.",
+    "HR lead planning a return-to-office week."
+  ],
+  "n_variants": 3,
+  "request": "We need a cold sales email writer for office managers"
+}

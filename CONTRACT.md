@@ -77,3 +77,22 @@ conductor.conductor.perform(request, run_id=None) -> {"run_id", "results"}
 
 - `bench/results.json`: comparison benchmark (written by `bench/run_bench.py`)
 - `training/adapters.json`: adapter versions for the rehearsal strip (simulated today)
+
+## 6. bench/results.json (Benchmark tab)
+
+```json
+{
+  "generated_at": "2026-12-05 18:10",
+  "briefs": 10,
+  "systems": [
+    {"name": "Shakespeare (ours)", "ours": true, "slop": 3.1, "slop_eqbench_lists": 1.2, "unsupported_claims": 0, "violations": 0},
+    {"name": "GPT, plain prompt + same facts", "slop": 41.0, "slop_eqbench_lists": 12.3, "unsupported_claims": 4, "violations": 7},
+    {"name": "Claude app, pasted", "slop": 18.2, "slop_eqbench_lists": 5.0, "unsupported_claims": 1, "violations": 2}
+  ],
+  "examples": [
+    {"brief": "...", "outputs": {"Shakespeare (ours)": {"text": "...", "slop": 0, "hits": [], "unsupported": []},
+                                 "GPT, plain prompt + same facts": {"text": "...", "slop": 0, "hits": [], "unsupported": []}}}
+  ]
+}
+```
+`slop` is mean `qa.slop.score(text)["score"]`; `unsupported_claims` is the total from `qa.claims.check`.

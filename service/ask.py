@@ -17,12 +17,40 @@ from __future__ import annotations
 import difflib
 import hashlib
 import json
+import re
 import time
+from concurrent.futures import ThreadPoolExecutor
 
-from core import config, llm, registry, runtime
+from core import config, llm, memory, registry, runtime
 from core.events import emit, new_run
 from factory.pipeline import hire
-from qa import claims, rules, slop
+from qa import claims, rules, slop, writingbench
+
+from .spans import fact_spans
+
+LEADS_FILE = config.DATA_DIR / "crm" / "leads.json"
+
+
+def leads() -> list[dict]:
+    return json.loads(LEADS_FILE.read_text(encoding="utf-8"))["leads"] if LEADS_FILE.exists() else []
+
+
+def compose_request(intent: str, lead: dict | None) -> str:
+    if not lead:
+        return intent
+    if lead.get("kind") == "post":
+        return f"Instagram caption: {lead['name']}. Goal: {intent}"
+    return f"Cold sales email to {lead['name']}, {lead['title']}. Goal: {intent}"
+
+
+def split_subject(text: str) -> dict:
+    m = re.match(r"\s*subject:\s*(.+?)\s*\n", text, re.I)
+    if not m:
+        return {"subject": "", "subject_offset": 0, "body": text.strip(), "body_offset": text.find(text.strip())}
+    body_start = m.end()
+    while body_start < len(text) and text[body_start] in "\n\r ":
+        body_start += 1
+    return {"subject": m.group(1), "subject_offset": m.start(1), "body": text[body_start:], "body_offset": body_start}
 
 SOCIAL = {"instagram", "x", "twitter", "linkedin", "tiktok", "facebook", "threads", "social"}
 FEEDBACK_DIR = config.TRAINING_DIR / "feedback"
@@ -86,10 +114,24 @@ def cleanup_once(messages: list[dict], best: dict, spec: dict, facts) -> tuple[d
     return judge(text, facts, spec), problems
 
 
-def ask(request: str, run_id: str | None = None, compare: bool = False) -> dict:
+def _reason(d: dict) -> str:
+    if d["unsupported"]:
+        return "Unsourced claim"
+    if d["violations"]:
+        return "Brand rule: " + d["violations"][0]
+    return "Slop: " + ", ".join(sorted({h["text"] for h in d["hits"]})[:3])
+
+
+def ask(request: str, run_id: str | None = None, compare: bool = False, lead_id: str | None = None,
+        wb: bool = True) -> dict:
+    lead = next((l for l in leads() if l["id"] == lead_id), None)
+    request = compose_request(request, lead)
     run_id = run_id or new_run("compare" if compare else "ask", request)
     emit(run_id, "run", "start", request, data={"mock": config.MOCK})
     try:
+        lead_facts = [f for f in memory.load_facts() if lead_id and lead_id in f.tags]
+        if lead:
+            emit(run_id, "lead", "done", f"Read {lead['name']}'s CRM record", data={"lead": lead, "facts": [f.__dict__ for f in lead_facts]})
         reg = registry.load()
         name = route(request, reg)
         if name:
@@ -105,13 +147,18 @@ def ask(request: str, run_id: str | None = None, compare: bool = False) -> dict:
 
         entry, module = reg[name], registry.load_module(name)
         spec = module["spec"]
-        out = runtime.run_module(name, request, run_id=run_id)
+        out = runtime.run_module(name, request, run_id=run_id, extra_facts=lead_facts)
         facts = out["facts"]
         drafts = sorted((judge(d, facts, spec) for d in out["drafts"]),
                         key=lambda d: (len(d["violations"]) + len(d["unsupported"]), d["slop"]))
         best = drafts[0]
         emit(run_id, "write", "done", f"{len(drafts)} drafts written, best slop {best['slop']}",
-             data={"drafts": drafts})
+             data={"drafts": drafts, "writer": config.WRITER_MODEL,
+                   "local": bool(config.WRITER_BASE_URL)})
+        passed = [d for d in drafts if not _needs_cleanup(d)]
+        rejected = [{"text": d["text"], "hits": d["hits"], "reason": _reason(d)} for d in drafts if _needs_cleanup(d)]
+        emit(run_id, "gate", "done", f"Quality gate: {len(passed)} passed, {len(rejected)} rejected",
+             data={"written": len(drafts), "passed": len(passed), "rejected": rejected})
 
         final, problems = best, []
         if _needs_cleanup(best):
@@ -120,17 +167,30 @@ def ask(request: str, run_id: str | None = None, compare: bool = False) -> dict:
              f"slop {best['slop']} -> {final['slop']}" if problems else "Nothing to clean",
              data={"before": best, "after": final, "problems": problems})
 
+        texts = [final["text"]] + [d["text"] for d in passed if d["text"] != best["text"]][:2]
+        with ThreadPoolExecutor(max_workers=3) as ex:
+            all_spans = list(ex.map(lambda t: fact_spans(t, facts), texts))
+        options = [{"text": t, **split_subject(t), "spans": sp} for t, sp in zip(texts, all_spans)]
         result = {"run_id": run_id, "ok": True, "agent": name, "title": entry.get("title"),
                   "version": entry.get("version"), "signal": learning_signal(spec), "brief": request,
-                  "text": final["text"], "slop": final["slop"], "hits": final["hits"],
+                  "lead": lead, "text": final["text"], "slop": final["slop"], "hits": final["hits"],
                   "unsupported": final["unsupported"], "violations": final["violations"],
-                  "facts": [f.__dict__ for f in facts]}
+                  "options": options, "facts": [f.__dict__ for f in facts]}
         if compare:
             base = judge(runtime.run_baseline(spec, request, facts), facts, spec)
             result["baseline"] = base
             emit(run_id, "compare", "done", f"plain model slop {base['slop']} vs ours {final['slop']}",
                  data={"ours": final, "baseline": base, "brief": request})
         emit(run_id, "result", "done", "Result ready", data=result)
+        if wb:
+            crit = writingbench.criteria_for(request)
+            jobs = {"ours": final["text"]}
+            if compare:
+                jobs["baseline"] = result["baseline"]["text"]
+            wbres = {k: writingbench.evaluate(request, t, crit) for k, t in jobs.items()}
+            result["writingbench"] = wbres
+            emit(run_id, "writingbench", "done",
+                 " · ".join(f"{k} {v['score']}/10" for k, v in wbres.items()), data=wbres)
         emit(run_id, "run", "end", "Done")
         return result
     except Exception as e:

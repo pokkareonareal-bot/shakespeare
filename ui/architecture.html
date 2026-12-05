@@ -74,7 +74,7 @@
     <!-- memory -->
     <path data-step="2" d="M370 380 L370 273"/>
     <path data-step="3" d="M600 380 L600 337"/>
-    <path data-step="4" class="dash" d="M670 440 C 820 440, 990 380, 990 297"/>
+    <path data-step="4" class="dash" d="M670 440 C 820 440, 990 390, 990 322"/>
     <text data-step="4" x="800" y="430">claim check against memory</text>
     <!-- factory -->
     <path data-step="6" d="M230 632 L271 632"/>
@@ -90,8 +90,8 @@
     <path data-step="7" d="M1190 474 L1190 486"/>
     <path data-step="7" d="M1190 552 L1190 564"/>
     <path data-step="7" d="M1190 630 L1190 642"/>
-    <path data-step="7" class="dash" d="M1058 676 H 1010 V 322 H 814"/>
-    <text data-step="7" x="842" y="314">new adapter</text>
+    <path data-step="7" class="dash" d="M1058 676 H 1020 V 340 H 814"/>
+    <text data-step="7" x="842" y="333">new adapter</text>
   </svg>
 
   <!-- 1 request + router -->
@@ -120,9 +120,9 @@
     </div></div>
 
   <!-- 4 clean + check -->
-  <div class="el box" data-step="4" style="left:880px;top:115px;width:240px;height:182px">
+  <div class="el box" data-step="4" style="left:880px;top:115px;width:240px;height:205px">
     <span class="tag gold">Quality gate</span><h4>Clean + check</h4>
-    <ul class="checks"><li>Slop score (EQ-Bench formula)</li><li>Claims backed by memory</li><li>Brand rules</li><li>One cleanup pass</li></ul></div>
+    <ul class="checks"><li>Slop score (EQ-Bench formula)</li><li>Claims backed by memory</li><li>Brand rules</li><li>WritingBench (5 criteria)</li><li>One cleanup pass</li></ul></div>
 
   <!-- 5 output -->
   <div class="el box" data-step="5" style="left:1180px;top:160px;width:180px;height:92px">
@@ -157,7 +157,7 @@ const CAPTIONS = [
   "You say what you need. The router finds the agent for that kind of writing.",
   "Every fact comes from company memory, built on GBrain: prices, dates, customers, each with its source and date. Facts never go into model weights.",
   "Each agent specializes in one kind of writing, with its own prompt and its own LoRA adapter slot.",
-  "Before anything comes back, one cleanup pass removes slop and any claim that company memory doesn't back.",
+  "Before anything comes back, it is scored on two published benchmarks, EQ-Bench's slop score and WritingBench, every claim is checked against memory, and one cleanup pass fixes what fails.",
   "What comes out sounds like the company and only says what's true.",
   "No agent for it yet? The software factory builds one: spec, build, test against a plain model, deploy. A failed test goes back to build with notes.",
   "Then every agent keeps improving. Captions learn from engagement, emails learn from the writer's edits. Both become preference pairs that train a LoRA with DPO, and a new version must pass the gate or it rolls back.",

@@ -47,11 +47,15 @@ def build_messages(spec: dict, template: str, brief: str, facts: list[memory.Fac
 
 
 def run_module(name: str, brief: str, n: int | None = None, run_id: str | None = None,
-               module: dict | None = None) -> dict:
-    """module can be passed directly (used by the audition before deploy)."""
+               module: dict | None = None, extra_facts: list | None = None) -> dict:
+    """module can be passed directly (used by the audition before deploy).
+    extra_facts: facts that must be included (e.g. the lead's CRM record)."""
     m = module or registry.load_module(name)
     spec, template, cfg = m["spec"], m["template"], m["config"]
     facts, used = memory.search(brief + " " + spec.get("task", ""), tags=spec.get("fact_tags"))
+    if extra_facts:
+        ids = {f.id for f in extra_facts}
+        facts = list(extra_facts) + [f for f in facts if f.id not in ids]
     emit(run_id, "memory", "done", f"{len(facts)} facts from {used}",
          data={"backend": used, "facts": [f.__dict__ for f in facts]})
     messages = build_messages(spec, template, brief, facts)

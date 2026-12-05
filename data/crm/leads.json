@@ -1,0 +1,37 @@
+{
+  "note": "Fictional demo leads. Their CRM facts live in company memory (data/brand/facts.json, tag = lead id).",
+  "leads": [
+    {
+      "id": "lead-yuki",
+      "kind": "email",
+      "name": "Yuki Tanaka",
+      "title": "Office manager, Kumo",
+      "note": "From CRM: Kumo moved to Nakameguro on Dec 2",
+      "suggest": "mention her move to Nakameguro and offer a free tasting box"
+    },
+    {
+      "id": "lead-ren",
+      "kind": "email",
+      "name": "Ren Ito",
+      "title": "COO, Paperline",
+      "note": "From CRM: team of 40, 6 open roles",
+      "suggest": "congratulate them on hiring and show how the office plan fits a growing team"
+    },
+    {
+      "id": "lead-mia",
+      "kind": "email",
+      "name": "Mia Sato",
+      "title": "Ops lead, Hachi",
+      "note": "From CRM: posted about office coffee on Dec 1",
+      "suggest": "reference her post about bad office coffee and offer a taste test"
+    },
+    {
+      "id": "post-low-tide",
+      "kind": "post",
+      "name": "Low Tide launch",
+      "title": "Instagram post",
+      "note": "From launch plan: on sale Dec 12, 680 yen",
+      "suggest": "announce the launch with the price and the 18-hour steep"
+    }
+  ]
+}

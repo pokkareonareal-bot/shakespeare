@@ -1,280 +1,378 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Shakespeare</title>
-<link rel="stylesheet" href="/ui/mono.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-  main { max-width: 1080px; margin: 0 auto; padding: 0 48px 120px; }
-  .hero { padding: 16vh 0 10vh; transition: padding .6s ease; }
-  .hero.compact { padding: 8vh 0 6vh; }
-  .hero h1 { font: 200 64px/1.05 var(--sans); letter-spacing: -.02em; margin: 0 0 48px; transition: font-size .6s ease; }
-  .hero.compact h1 { font-size: 40px; margin-bottom: 32px; }
-  .ask { display: flex; align-items: center; border-bottom: 1px solid var(--faint); transition: border-color .2s; }
-  .ask:focus-within { border-color: var(--fg); }
-  .ask input { flex: 1; background: none; border: 0; outline: none; color: var(--fg); font: 300 26px var(--sans); padding: 14px 0; }
-  .ask input::placeholder { color: var(--faint); }
-  .ask button { background: none; border: 0; color: var(--fg); font: 200 34px var(--sans); cursor: pointer; padding: 0 4px; transition: transform .2s; }
-  .ask button:hover { transform: translateX(6px); }
-  .examples { margin-top: 18px; display: flex; gap: 28px; flex-wrap: wrap; }
-  .examples span { font: 400 13px var(--sans); color: var(--dim); cursor: pointer; border-bottom: 1px solid transparent; }
-  .examples span:hover { color: var(--fg); border-color: var(--fg); }
-
-  .steps { list-style: none; margin: 0; padding: 0; font: 400 14px/1.9 var(--mono); }
-  .steps li { display: grid; grid-template-columns: 34px 90px 1fr; gap: 12px; color: var(--dim); animation: in .4s ease; }
-  .steps li b { color: var(--fg); font-weight: 500; letter-spacing: .12em; }
-  .steps li .v { color: var(--fg); }
-  .steps li.fail .v { text-decoration: line-through; color: var(--dim); }
-  .cursor::after { content: "_"; animation: blink 1s steps(1) infinite; margin-left: 2px; }
-  @keyframes blink { 50% { opacity: 0; } }
-  @keyframes in { from { opacity: 0; transform: translateY(4px); } }
-
-  .result-text { font: 300 21px/1.65 var(--sans); white-space: pre-wrap; outline: none; padding: 4px 0 4px 24px; border-left: 1px solid var(--fg); min-height: 60px; }
-  .result-text:focus { border-left-width: 2px; }
-  .meta { display: flex; gap: 32px; flex-wrap: wrap; margin-top: 24px; align-items: center; }
-  .meta div { display: flex; flex-direction: column; gap: 2px; }
-  .meta .val { font: 300 22px var(--sans); }
-  .meta .btn { margin-left: auto; }
-  details { margin-top: 28px; }
-  summary { cursor: pointer; list-style: none; }
-  summary::-webkit-details-marker { display: none; }
-  summary:hover { color: var(--fg); }
-  .facts { margin: 14px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--dim); }
-  .facts li { padding: 6px 0; border-bottom: 1px solid var(--line); }
-  .facts li span { font: 400 11px var(--mono); color: var(--faint); margin-left: 8px; }
-  .draft { font-size: 15px; color: var(--dim); white-space: pre-wrap; margin-top: 12px; padding-left: 24px; border-left: 1px solid var(--faint); }
-  .prompt { font: 400 12px/1.6 var(--mono); color: var(--dim); white-space: pre-wrap; margin-top: 12px; max-height: 320px; overflow: auto; }
-
-  .learn p { margin: 0 0 22px; font-size: 18px; max-width: 640px; }
-  .learn .row { display: flex; gap: 36px; align-items: flex-end; flex-wrap: wrap; }
-  .learn .row label { display: flex; flex-direction: column; gap: 6px; }
-  .note { margin-top: 18px; font: 400 13px var(--mono); color: var(--fg); min-height: 20px; }
-  .hist { margin-top: 36px; }
-  .hist svg { width: 100%; height: 90px; display: block; margin: 12px 0; }
-  .hist table { width: 100%; border-collapse: collapse; font: 400 13px var(--mono); }
-  .hist td { padding: 7px 0; border-top: 1px solid var(--line); color: var(--dim); }
-  .hist td:first-child { color: var(--fg); width: 48px; }
-  .hist td.st { text-align: right; text-transform: uppercase; letter-spacing: .12em; font-size: 11px; }
-  .hist td.st.promoted { color: var(--fg); }
-  .hist td.st.rolled_back { text-decoration: line-through; }
-
-  .agents { width: 100%; border-collapse: collapse; }
-  .agents td { padding: 14px 0; border-top: 1px solid var(--line); font-size: 15px; }
-  .agents td.l { font: 400 12px var(--mono); color: var(--dim); text-transform: uppercase; letter-spacing: .12em; }
-  .agents tr:first-child td { border-top: 0; }
-  .empty { color: var(--faint); font-size: 15px; }
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#000;--fg:#f5f5f5;--mute:#7a7a7a;--dim:#454545;--line:#1c1c1c;--red:#ff5a4e;--ok:#7fe0b8;--sans:'Inter',-apple-system,'Helvetica Neue',sans-serif}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--sans);font-weight:300}
+.app{height:100vh;display:grid;grid-template-rows:72px minmax(0,1fr);padding:0 clamp(24px,4vw,64px)}
+.label{font-size:13px;font-weight:400;color:var(--mute)}
+header{display:flex;justify-content:space-between;align-items:center}
+header nav{display:flex;gap:22px;margin-left:40px;margin-right:auto}
+header nav a{font-size:13px;font-weight:400;color:var(--mute);text-decoration:none}
+header nav a:hover{color:var(--fg)}
+.brand{font-size:17px;font-weight:500;letter-spacing:.02em}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:8px;vertical-align:1px}
+.dot.mock{background:var(--red)}
+main{display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(32px,6vw,96px);min-height:0;padding:clamp(20px,5vh,56px) 0 clamp(20px,4vh,44px)}
+.group{margin-bottom:22px}
+.lead{padding:14px 0;cursor:pointer;opacity:.35;transition:opacity .2s;display:flex;justify-content:space-between;align-items:baseline}
+.lead:hover,.lead.on{opacity:1}
+.lead .n{font-size:16px;font-weight:400}
+.lead .t{font-size:13px;color:var(--mute);margin-top:3px}
+.lead .st{font-size:12px;font-weight:400;color:var(--mute)}
+.lead .st.approved{color:var(--ok)}
+.compose{display:flex;flex-direction:column;min-height:0;max-width:780px}
+.field{position:relative;border-bottom:1px solid #2a2a2a;padding:10px 0;transition:border-color .2s}
+.field:focus-within{border-color:#666}
+.field input,.ghost{font-family:var(--sans);font-size:clamp(17px,2.4vh,20px);font-weight:300;width:100%;letter-spacing:0}
+.field input{background:transparent;border:none;outline:none;color:var(--fg);position:relative;z-index:1;padding:0}
+.ghost{position:absolute;left:0;top:10px;color:var(--dim);white-space:pre;pointer-events:none;overflow:hidden}
+.ghost .h{visibility:hidden}
+.hint{font-size:13px;font-weight:400;color:var(--dim);margin-top:10px}
+.status{font-size:13px;font-weight:400;color:var(--mute);height:18px;margin:clamp(14px,2.5vh,24px) 0}
+.status.err{color:var(--red)}
+.pulse{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--fg);margin-right:10px;vertical-align:1px;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.2}}
+.tabs{display:flex;gap:24px;min-height:24px;margin-bottom:clamp(12px,2.5vh,24px)}
+.tab{background:none;border:none;font-family:var(--sans);font-size:14px;font-weight:400;color:var(--mute);cursor:pointer;padding-bottom:6px;border-bottom:1px solid transparent}
+.tab.on{color:var(--fg);border-color:var(--fg)}
+#email{min-height:0;overflow:auto}
+.subj{font-size:clamp(24px,4.2vh,42px);font-weight:300;letter-spacing:-.02em;line-height:1.15;margin-bottom:clamp(14px,2.6vh,28px);min-height:1.15em;outline:none}
+.empty{color:var(--dim)}
+.body{font-size:clamp(16px,2.3vh,20px);line-height:1.7;color:#d8d8d8;white-space:pre-wrap;outline:none}
+.body[contenteditable="true"]:focus,.subj[contenteditable="true"]:focus{color:var(--fg)}
+.cur{animation:blink 1s steps(1) infinite;color:var(--fg)}
+@keyframes blink{50%{opacity:0}}
+.fx{border-bottom:1px dotted #666;cursor:help;transition:border-color .4s,background .2s}
+.fx.ok{border-bottom-color:var(--ok)}
+.fx.bad{border-bottom:1px dashed var(--red)}
+.fx:hover{background:rgba(127,224,184,.08)}
+.fx.bad:hover{background:rgba(255,90,78,.08)}
+.bottom{margin-top:auto;opacity:0;transition:opacity .3s;pointer-events:none;padding-top:16px}
+.bottom.show{opacity:1;pointer-events:auto}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:18px;border-top:1px solid var(--line)}
+.check{font-size:13px;font-weight:400;color:var(--ok)}
+.check.warn{color:var(--red)}
+.check button{background:none;border:none;color:var(--mute);font:inherit;cursor:pointer;margin-left:16px;text-decoration:underline;text-underline-offset:3px}
+.scores{font-size:13px;font-weight:400;color:var(--mute);margin-left:auto;margin-right:8px}
+.scores b{color:var(--fg);font-weight:400}
+.send{font-family:var(--sans);font-size:14px;font-weight:400;padding:12px 32px;border-radius:999px;border:none;background:var(--fg);color:var(--bg);cursor:pointer;white-space:nowrap}
+.send.done{background:none;color:var(--ok);border:1px solid #234;cursor:default}
+.details{max-height:0;overflow:hidden;transition:max-height .35s ease}
+.details.open{max-height:360px;overflow:auto}
+.details p{font-size:13px;color:var(--mute);padding:10px 0;border-top:1px solid var(--line)}
+.details s{color:var(--red)}
+.details span{font-size:12px;font-weight:400;color:var(--dim);margin-left:10px}
+.details .k{color:var(--fg)}
+.eng{display:flex;gap:14px;align-items:center;font-size:13px;color:var(--mute)}
+.eng input{width:90px;background:none;border:none;border-bottom:1px solid #2a2a2a;color:var(--fg);font:300 15px var(--sans);outline:none;padding:2px 0}
+.eng button{background:none;border:1px solid #333;color:var(--fg);border-radius:999px;padding:6px 14px;font:400 12px var(--sans);cursor:pointer}
+.fade{animation:fade .4s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.tip{position:absolute;z-index:10;background:#0d0d0d;border:1px solid #2a2a2a;border-radius:8px;padding:12px 14px;width:290px;opacity:0;pointer-events:none;transition:opacity .15s}
+.tip.show{opacity:1}
+.tip .v{font-size:12px;font-weight:400;color:var(--ok)}
+.tip .v.wait{color:var(--mute)}
+.tip .v.bad{color:var(--red)}
+.tip .m{font-size:14px;line-height:1.5;margin:8px 0 6px}
+.tip .s{font-size:12px;font-weight:400;color:var(--mute)}
+.toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--fg);color:var(--bg);padding:10px 22px;border-radius:999px;font-size:13px;opacity:0;transition:.3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%)}
 </style>
 </head>
 <body>
-<div class="mockline" id="mock" hidden>Mock mode · canned outputs · add OPENAI_API_KEY to .env before recording</div>
-<header class="bar">
-  <a class="wordmark" href="/">Shakespeare</a>
-  <span class="status" id="status"></span>
-  <nav><a class="on" href="/">Write</a><a href="/architecture" target="_blank">Architecture</a><a href="/comparison" target="_blank">Comparison</a></nav>
-</header>
-
-<main>
-  <div class="hero" id="hero">
-    <h1>What are you looking for?</h1>
-    <form class="ask" id="form" autocomplete="off">
-      <input id="q" placeholder="An Instagram caption for our cold brew launch">
-      <button type="submit" aria-label="Go">→</button>
-    </form>
-    <div class="examples" id="examples">
-      <span>Instagram caption for the Low Tide cold brew launch</span>
-      <span>Cold email to the office manager of a 25-person architecture firm</span>
-    </div>
-  </div>
-
-  <section class="block" id="procBlock" hidden>
-    <div class="label">Process</div>
-    <ol class="steps" id="steps"></ol>
-  </section>
-
-  <section class="block" id="resBlock" hidden>
-    <div class="label">Result</div>
-    <div>
-      <div class="result-text" id="result" contenteditable="true" spellcheck="false"></div>
-      <div class="meta">
-        <div><span class="label">Agent</span><span class="val" id="mAgent"></span></div>
-        <div><span class="label">Slop</span><span class="val" id="mSlop"></span></div>
-        <div><span class="label">Unsupported claims</span><span class="val" id="mClaims"></span></div>
-        <button class="btn" id="copy">Copy</button>
+<div class="app">
+  <header>
+    <div class="brand">Shakespeare</div>
+    <nav><a href="/architecture" target="_blank">Architecture</a><a href="/comparison" target="_blank">Comparison</a></nav>
+    <div class="label" id="run"></div>
+  </header>
+  <main>
+    <div id="leads"></div>
+    <div class="compose">
+      <div class="label" id="ctx" style="margin-bottom:8px"></div>
+      <div class="field">
+        <div class="ghost" id="ghost"></div>
+        <input id="intent" autocomplete="off" spellcheck="false">
       </div>
-      <details><summary class="label">Facts used · from company memory</summary><ul class="facts" id="facts"></ul></details>
-      <details id="draftBox" hidden><summary class="label">Draft before cleanup</summary><div class="draft" id="draft"></div></details>
-      <details><summary class="label">Prompt the agent received</summary><div class="prompt" id="prompt"></div></details>
-    </div>
-  </section>
-
-  <section class="block learn" id="learnBlock" hidden>
-    <div class="label">Learning</div>
-    <div>
-      <div id="learnEng" hidden>
-        <p>This agent learns from engagement. After you post, log the results. Each LoRA training run learns from what got saved and shared.</p>
-        <div class="row">
-          <label><span class="label">Impressions</span><input class="num" id="imp" type="number" min="0" placeholder="1200"></label>
-          <label><span class="label">Saves + likes</span><input class="num" id="eng" type="number" min="0" placeholder="48"></label>
-          <button class="btn" id="logEng">Log result</button>
+      <div class="hint">Tab to accept · Enter to write · ⌘ Enter to approve · ↑↓ to switch</div>
+      <div class="status" id="status"></div>
+      <div class="tabs" id="tabs"></div>
+      <div id="email">
+        <div class="subj" id="subj"></div>
+        <div class="body" id="body"></div>
+      </div>
+      <div class="bottom" id="bottom">
+        <div class="details" id="details"></div>
+        <div class="foot">
+          <div class="check" id="check"></div>
+          <div class="scores" id="scores"></div>
+          <button class="send" id="send">Approve</button>
         </div>
       </div>
-      <div id="learnEdit" hidden>
-        <p>This agent learns from your edits. Change anything in the result above, then save. Your version becomes a training pair: edited beats draft.</p>
-        <button class="btn" id="saveEdit">Save edit</button>
-      </div>
-      <div class="note" id="learnNote"></div>
-      <div class="hist" id="hist"></div>
     </div>
-  </section>
-
-  <section class="block">
-    <div class="label">Deployed agents</div>
-    <div id="agents"><span class="empty">None yet. Ask for something and the factory deploys one.</span></div>
-  </section>
-</main>
+  </main>
+</div>
+<div class="tip" id="tip"></div>
+<div class="toast" id="toast"></div>
 
 <script>
-const $ = (s) => document.querySelector(s);
+const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const SOCIAL = ["instagram", "x", "twitter", "linkedin", "tiktok", "facebook", "threads", "social"];
-let cur = null, original = "", n = 0, memBackend = "memory", factCount = 0, lastLine = null;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let LEADS = [], S = [], L = 0, RUN = 0, STATUS = {};
 
-function highlight(text, hits) {
-  text = String(text || "");
-  const sp = (hits || []).map((h) => [h.start, h.end]).sort((a, b) => a[0] - b[0]), m = [];
-  for (const [s, e] of sp) { const l = m[m.length - 1]; if (l && s <= l[1]) l[1] = Math.max(l[1], e); else m.push([s, e]); }
+// ---------- status line (each message stays readable for a moment) ----------
+let queue = [], showing = false;
+function setStatus(text, err) {
+  const s = $("status"); s.textContent = ""; s.classList.toggle("err", !!err);
+  if (!text) return;
+  if (!err) { const p = document.createElement("span"); p.className = "pulse"; s.append(p); }
+  s.append(text);
+}
+function say(text) { queue.push(text); if (!showing) drain(); }
+async function drain() {
+  showing = true;
+  while (queue.length) { setStatus(queue.shift()); await sleep(650); }
+  showing = false;
+}
+async function waitQueue() { while (showing || queue.length) await sleep(80); }
+
+// ---------- rendering ----------
+function rich(text, offset, spans, revealed) {
   let out = "", p = 0;
-  for (const [s, e] of m) { out += esc(text.slice(p, s)) + '<mark class="slop">' + esc(text.slice(s, e)) + "</mark>"; p = e; }
+  const seg = (spans || []).map((sp, i) => ({ ...sp, i })).filter((sp) => sp.start >= offset && sp.end <= offset + text.length);
+  for (const sp of seg) {
+    const s = sp.start - offset, e = sp.end - offset;
+    if (s < p) continue;
+    const cls = !revealed(sp.i) ? "" : sp.verified ? " ok" : " bad";
+    out += esc(text.slice(p, s)) + `<span class="fx${cls}" data-i="${sp.i}">${esc(text.slice(s, e))}</span>`;
+    p = e;
+  }
   return out + esc(text.slice(p));
 }
+function renderOption(opt, revealed = () => true) {
+  $("subj").innerHTML = opt.subject ? rich(opt.subject, opt.subject_offset, opt.spans, revealed) : "";
+  $("body").innerHTML = rich(opt.body, opt.body_offset, opt.spans, revealed);
+}
+function renderLeads() {
+  const lab = { idle: "", gen: "Writing", done: "Draft", approved: "Approved" };
+  const row = (l, i) => `<div class="lead ${i === L ? "on" : ""}" data-i="${i}"><div><div class="n">${esc(l.name)}</div><div class="t">${esc(l.title)}</div></div><span class="st ${S[i].status}">${lab[S[i].status]}</span></div>`;
+  const groups = [["Leads", "email"], ["Posts", "post"]];
+  $("leads").innerHTML = groups.map(([name, kind]) => {
+    const items = LEADS.map((l, i) => [l, i]).filter(([l]) => l.kind === kind);
+    return items.length ? `<div class="group"><div class="label" style="margin-bottom:12px">${name}</div>${items.map(([l, i]) => row(l, i)).join("")}</div>` : "";
+  }).join("");
+  document.querySelectorAll(".lead").forEach((e) => (e.onclick = () => switchLead(+e.dataset.i)));
+}
+function renderCompose() {
+  const st = S[L], lead = LEADS[L], ready = st.status === "done" || st.status === "approved";
+  $("ctx").textContent = lead.note;
+  $("tabs").innerHTML = ready && st.result.options.length > 1
+    ? st.result.options.map((_, i) => `<button class="tab ${i === st.A ? "on" : ""}" data-i="${i}">${i === 0 ? "Best" : "Option " + (i + 1)}</button>`).join("") : "";
+  document.querySelectorAll(".tab").forEach((e) => (e.onclick = () => { st.A = +e.dataset.i; renderCompose(); fade(); }));
+  if (ready) {
+    renderOption(st.result.options[st.A]);
+    const editable = st.status === "done" ? "true" : "false";
+    $("body").contentEditable = editable; $("subj").contentEditable = editable;
+  } else if (st.status === "idle") {
+    $("subj").innerHTML = `<span class="empty">${lead.kind === "post" ? "What should this post do?" : "What should this email do?"}</span>`;
+    $("body").innerHTML = ""; $("body").contentEditable = "false"; $("subj").contentEditable = "false";
+  }
+  $("bottom").classList.toggle("show", ready);
+  $("details").classList.remove("open");
+  if (ready) renderFoot();
+  const sb = $("send"); sb.textContent = st.status === "approved" ? "Approved ✓" : "Approve"; sb.classList.toggle("done", st.status === "approved");
+}
+function renderFoot() {
+  const st = S[L], r = st.result, opt = r.options[st.A];
+  const bad = Math.max((opt.spans || []).filter((s) => !s.verified).length, st.A === 0 ? (r.unsupported || []).length : 0);
+  const facts = (opt.spans || []).filter((s) => s.verified).length;
+  const chk = $("check");
+  chk.className = "check" + (bad ? " warn" : "");
+  chk.innerHTML = (bad ? `● ${bad} claim${bad > 1 ? "s" : ""} not found in memory` : `● Checked · ${facts} facts sourced`) + `<button id="more">Details</button>`;
+  $("more").onclick = () => { const d = $("details"); d.classList.toggle("open"); $("more").textContent = d.classList.contains("open") ? "Hide" : "Details"; };
+  const wb = st.wb ? `<b>${st.wb.score}</b>/10` : "…";
+  $("scores").innerHTML = `Slop <b>${r.slop}</b> · WritingBench ${wb}`;
+  if (st.status === "approved" && st.result.signal === "engagement") {
+    $("scores").innerHTML = `<span class="eng">Impressions <input id="imp" type="number" placeholder="1200"> Likes <input id="lk" type="number" placeholder="48"> <button id="logEng">Log</button></span>`;
+    $("logEng").onclick = logEngagement;
+  }
+  const g = st.gate || { written: 0, passed: 0, rejected: [] };
+  const strike = (t, hits) => {
+    let out = "", p = 0;
+    for (const h of [...(hits || [])].sort((a, b) => a.start - b.start)) { if (h.start < p) continue; out += esc(t.slice(p, h.start)) + "<s>" + esc(t.slice(h.start, h.end)) + "</s>"; p = h.end; }
+    return out + esc(t.slice(p));
+  };
+  const snip = (t) => t.length > 140 ? t.slice(0, 140) + "…" : t;
+  let html = `<p class="k">${g.written} drafts written · ${g.passed} passed · ${g.rejected.length} rejected${st.cleaned ? " · best draft cleaned once" : ""}</p>`;
+  html += g.rejected.map((x) => `<p>${strike(snip(x.text), (x.hits || []).filter((h) => h.end <= 140))}<span>${esc(x.reason)}</span></p>`).join("");
+  html += `<p class="k">Slop ${r.slop}<span>EQ-Bench slop-score formula · 0 is clean</span></p>`;
+  if (st.wb) html += `<p class="k">WritingBench ${st.wb.score}/10<span>5 criteria written for this request · judge ${esc(st.wb.judge)}</span></p>` +
+    st.wb.criteria.map((c) => `<p>${esc(c.name)}<span>${c.score}/10</span></p>`).join("");
+  html += `<p>${esc(r.title)} v${r.version}<span>learns from ${r.signal === "engagement" ? "engagement" : "your edits"}</span></p>`;
+  $("details").innerHTML = html;
+}
+function fade() { const e = $("email"); e.classList.remove("fade"); void e.offsetWidth; e.classList.add("fade"); }
 
-async function status() {
-  const s = await (await fetch("/api/status")).json();
-  $("#mock").hidden = !s.mock;
-  const w = s.writer_base_url === "openai" ? s.writer_model : s.writer_model + " · local";
-  $("#status").innerHTML = `<b>${s.mock ? "Mock" : "Live"}</b> · memory <b>${s.memory === "gbrain" ? "GBrain" : "JSON"}</b> · writer <b>${esc(w)}</b>`;
+function updateGhost() {
+  const typed = $("intent").value, sug = LEADS[L].suggest, g = $("ghost");
+  g.textContent = "";
+  if (S[L].status !== "idle" || !sug.toLowerCase().startsWith(typed.toLowerCase())) return;
+  const h = document.createElement("span"); h.className = "h"; h.textContent = typed;
+  g.append(h, sug.slice(typed.length));
+}
+function switchLead(i) {
+  if (S[L].status === "gen") S[L].status = "idle";
+  RUN++; queue = []; setStatus("");
+  S[L].intent = $("intent").value;
+  L = i; $("intent").value = S[L].intent;
+  renderLeads(); renderCompose(); updateGhost(); fade(); $("intent").focus();
 }
 
-async function agents() {
-  const reg = await (await fetch("/api/agents")).json();
-  const rows = Object.values(reg);
-  if (!rows.length) return;
-  $("#agents").innerHTML = `<table class="agents">${rows.map((a) => `<tr><td>${esc(a.title)}</td>
-    <td class="l">learns from ${a.signal === "engagement" ? "engagement" : "edits"}</td>
-    <td class="l">v${a.version}</td>
-    <td class="l">tested: slop ${a.audition?.slop ?? "–"} vs plain ${a.audition?.baseline_slop ?? "–"}</td></tr>`).join("")}</table>`;
+async function type(el, text, run) {
+  el.innerHTML = ""; const tn = document.createTextNode(""), c = document.createElement("span");
+  c.className = "cur"; c.textContent = "_"; el.append(tn, c);
+  const step = Math.max(2, Math.ceil(text.length / 160));
+  for (let i = 0; i <= text.length; i += step) { if (run !== RUN) return false; tn.data = text.slice(0, i); await sleep(16); }
+  tn.data = text; c.remove(); return true;
 }
 
-function step(tag, text, cls = "") {
-  if (lastLine) lastLine.classList.remove("cursor");
-  n += 1;
-  const li = document.createElement("li");
-  li.className = cls;
-  li.innerHTML = `<span>${String(n).padStart(2, "0")}</span><b>${tag}</b><span class="v cursor">${esc(text)}</span>`;
-  $("#steps").appendChild(li);
-  lastLine = li.querySelector(".v");
-  return li;
-}
-function update(text) { if (lastLine) lastLine.textContent = text; }
-
-function handle(ev) {
+// ---------- the real run ----------
+const writerName = () => STATUS.writer_base_url && STATUS.writer_base_url !== "openai" ? `local ${STATUS.writer_model}` : STATUS.writer_model;
+function onEvent(ev, st, first) {
   const d = ev.data || {};
-  const st = ev.station, s = ev.status;
-  if (st === "router" && s === "done") step("Route", d.new ? "No agent for this kind of writing yet. Deploying one." : ev.title.replace("Agent found: ", "Using agent: "));
-  else if (st === "spec" && s === "start") step("Spec", "Writing the spec");
-  else if (st === "spec" && s === "done") { const sp = d.spec || {}; update(`${sp.title} · learns from ${SOCIAL.includes((sp.channel || "").toLowerCase()) ? "engagement" : "edits"} · metric: ${sp.metric}`); }
-  else if (st === "build" && s === "start") step("Build", "Generating the agent");
-  else if (st === "build" && s === "done") update(ev.title.replace("Built ", ""));
-  else if (st === "audition" && s === "start") step("Test", "Writing test briefs against a plain model");
-  else if (st === "audition" && s === "compare") update(`Test brief scored: slop ${d.ours.slop} vs plain model ${d.baseline.slop}`);
-  else if (st === "audition" && (s === "done" || s === "fail")) {
-    update(`slop ${d.slop} vs plain model ${d.baseline_slop} · claims ${d.unsupported_claims} vs ${d.baseline_unsupported_claims} · ${s === "done" ? "pass" : "fail, rebuilding with notes"}`);
-    if (s === "fail") lastLine.parentElement.classList.add("fail");
-  }
-  else if (st === "deploy") step("Deploy", `${d.title} v${d.version} is live`);
-  else if (st === "memory") { memBackend = d.backend || "memory"; factCount = (d.facts || []).length; }
-  else if (st === "musician" && s === "prompt") $("#prompt").textContent = (d.messages || []).map((m) => m.content).join("\n\n");
-  else if (st === "write") step("Write", `${(d.drafts || []).length} drafts · ${factCount} facts from ${memBackend.startsWith("gbrain") ? "GBrain" : memBackend.replace("json", "JSON")}`);
-  else if (st === "cleanup") {
-    const p = d.problems || [];
-    step("Clean", p.length ? `One pass: slop ${d.before.slop} → ${d.after.slop}, claims ${d.before.unsupported.length} → ${d.after.unsupported.length}` : "Nothing to clean");
-    if (p.length) { $("#draftBox").hidden = false; $("#draft").innerHTML = highlight(d.before.text, d.before.hits); }
-  }
-  else if (st === "result") render(d);
-  else if (st === "run" && s === "fail") step("Error", ev.title, "fail");
-  if (st === "run" && (s === "end" || s === "fail")) { if (lastLine) lastLine.classList.remove("cursor"); return "end"; }
-}
-
-function render(r) {
-  cur = r; original = r.text;
-  $("#resBlock").hidden = false;
-  $("#result").innerHTML = highlight(r.text, r.hits);
-  $("#mAgent").textContent = `${r.title} v${r.version}`;
-  $("#mSlop").textContent = r.slop;
-  $("#mClaims").textContent = (r.unsupported || []).length;
-  $("#facts").innerHTML = (r.facts || []).map((f) => `<li>${esc(f.text)}<span>${esc(f.source)} · ${esc(f.date)}</span></li>`).join("");
-  $("#learnBlock").hidden = false;
-  $("#learnEng").hidden = r.signal !== "engagement";
-  $("#learnEdit").hidden = r.signal !== "edits";
-  $("#learnNote").textContent = "";
-  learning(r.agent);
-  agents();
-}
-
-async function learning(agent) {
-  const L = await (await fetch(`/api/learning/${encodeURIComponent(agent)}`)).json();
-  const h = L.history || {}, vs = h.versions || [];
-  if (L.queued) $("#learnNote").textContent = `${L.queued} ${L.signal === "engagement" ? "results" : "edit pairs"} queued for the next LoRA training run.`;
-  if (!vs.length) { $("#hist").innerHTML = ""; return; }
-  const W = 600, H = 90, P = 8, ys = vs.map((v) => v.value), lo = Math.min(...ys), hi = Math.max(...ys);
-  const pts = vs.map((v, i) => [P + (i * (W - 2 * P)) / (vs.length - 1), P + (1 - (v.value - lo) / (hi - lo || 1)) * (H - 2 * P)]);
-  if (h.lower_is_better) pts.forEach((p) => (p[1] = H - p[1]));
-  $("#hist").innerHTML = `<div class="label">Adapter history · ${esc(h.metric)} · simulated</div>
-    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline points="${pts.map((p) => p.join(",")).join(" ")}" fill="none" stroke="#fff" stroke-width="1"/>
-    ${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${vs[i].status === "rolled_back" ? "#000" : "#fff"}" stroke="#fff"/>`).join("")}</svg>
-    <table>${vs.map((v) => `<tr><td>${esc(v.version)}</td><td>${esc(v.note)}</td><td>${v.value}${h.lower_is_better ? "%" : ""}</td><td class="st ${v.status}">${v.status.replace("_", " ")}</td></tr>`).join("")}</table>`;
-}
-
-async function follow(id) {
-  let since = 0;
-  for (;;) {
-    const evs = await (await fetch(`/api/runs/${id}/events?since=${since}`)).json();
-    let end = false;
-    for (const ev of evs) { since = ev.i + 1; if (handle(ev) === "end") end = true; }
-    if (end) break;
-    await new Promise((r) => setTimeout(r, 400));
+  switch (ev.station) {
+    case "lead": say(`Reading ${first}'s CRM record`); break;
+    case "router": say(d.new ? "No agent for this yet · the software factory is building one" : `Using agent: ${ev.title.replace("Agent found: ", "")}`); break;
+    case "spec": if (ev.status === "done") say(`Factory · spec: ${d.spec.title}`); break;
+    case "build": if (ev.status === "start") say(`Factory · build${/attempt (\d)/.test(ev.title) && RegExp.$1 !== "1" ? " (attempt " + RegExp.$1 + ")" : ""}`); break;
+    case "audition":
+      if (ev.status === "start") say("Factory · testing against a plain model");
+      if (ev.status === "fail") say(`Factory · test failed (slop ${d.slop} vs ${d.baseline_slop}), rebuilding with notes`);
+      if (ev.status === "done") say(`Factory · test passed: slop ${d.slop} vs plain model ${d.baseline_slop}`);
+      break;
+    case "deploy": say(`Factory · deployed ${d.title} v${d.version}`); break;
+    case "memory": say(`Pulling ${(d.facts || []).length} facts from ${String(d.backend).startsWith("gbrain") ? "GBrain" : "memory"}`); say(`Writing drafts on ${writerName()}`); break;
+    case "gate": st.gate = d; say(ev.title); break;
+    case "cleanup": if ((d.problems || []).length) { st.cleaned = true; say(`Cleanup pass: slop ${d.before.slop} → ${d.after.slop}`); } break;
+    case "result": st.pending = d; break;
+    case "writingbench": st.wb = d.ours; if (st.status !== "gen" && LEADS.indexOf(LEADS[L]) >= 0 && S[L] === st) renderFoot(); break;
   }
 }
+async function generate() {
+  const st = S[L], lead = LEADS[L];
+  if (st.status === "gen") return;
+  const intent = $("intent").value.trim() || lead.suggest;
+  $("intent").value = intent; st.intent = intent;
+  Object.assign(st, { status: "gen", A: 0, result: null, gate: null, wb: null, cleaned: false, pending: null });
+  const run = ++RUN, first = lead.name.split(" ")[0];
+  updateGhost(); renderLeads();
+  $("tabs").innerHTML = ""; $("subj").textContent = ""; $("body").innerHTML = ""; $("bottom").classList.remove("show");
+  const res = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ request: intent, lead: lead.id }) });
+  const { run_id } = await res.json();
+  let since = 0, ended = false, failed = null;
+  while (!ended) {
+    const evs = await (await fetch(`/api/runs/${run_id}/events?since=${since}`)).json();
+    for (const ev of evs) {
+      since = ev.i + 1;
+      if (ev.station === "run" && ev.status === "fail") { failed = ev.title; ended = true; }
+      else if (ev.station === "run" && ev.status === "end") ended = true;
+      else onEvent(ev, st, first);
+      if (ev.station === "result" && run === RUN) { await waitQueue(); await reveal(st, run); }
+    }
+    if (!ended) await sleep(350);
+  }
+  if (failed && run === RUN) { queue = []; setStatus(failed, true); st.status = "idle"; renderLeads(); }
+  if (run === RUN && st.result) renderFoot();
+}
+async function reveal(st, run) {
+  if (!st.pending || st.result) return;
+  const r = st.pending, opt = r.options[0];
+  setStatus("Writing");
+  if (opt.subject && !(await type($("subj"), opt.subject, run))) return;
+  if (!(await type($("body"), opt.body, run))) return;
+  const spans = opt.spans || [];
+  const shown = new Set();
+  renderOption(opt, (i) => shown.has(i));
+  for (let i = 0; i < spans.length; i++) {
+    setStatus(`Checking facts against memory: ${i + 1} of ${spans.length}`); await sleep(320); if (run !== RUN) return;
+    shown.add(i); renderOption(opt, (k) => shown.has(k));
+  }
+  setStatus("");
+  st.result = r; st.status = "done";
+  renderLeads(); renderCompose();
+}
 
-$("#form").onsubmit = async (e) => {
-  e.preventDefault();
-  const q = $("#q").value.trim();
-  if (!q) return;
-  $("#hero").classList.add("compact");
-  $("#procBlock").hidden = false; $("#resBlock").hidden = true; $("#learnBlock").hidden = true; $("#draftBox").hidden = true;
-  $("#steps").innerHTML = ""; n = 0; lastLine = null;
-  const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ request: q }) });
-  follow((await r.json()).run_id);
-};
-document.querySelectorAll("#examples span").forEach((s) => (s.onclick = () => { $("#q").value = s.textContent; $("#q").focus(); }));
-$("#copy").onclick = () => { navigator.clipboard.writeText($("#result").innerText); $("#copy").textContent = "Copied"; setTimeout(() => ($("#copy").textContent = "Copy"), 1200); };
-
-$("#saveEdit").onclick = async () => {
-  const edited = $("#result").innerText.trim();
-  const r = await (await fetch("/api/feedback/edit", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ agent: cur.agent, brief: cur.brief, original, edited }) })).json();
-  $("#learnNote").textContent = r.saved ? `Saved as a training pair · ${r.changed_pct}% of words changed · ${r.queued} edit pairs queued for the next LoRA run.` : "No changes to save. Edit the text above first.";
-};
-$("#logEng").onclick = async () => {
-  const imp = +$("#imp").value, eng = +$("#eng").value;
-  if (!imp) return $("#imp").focus();
+// ---------- learning ----------
+function currentText() {
+  const subj = $("subj").innerText.trim(), body = $("body").innerText.trim();
+  return subj ? `Subject: ${subj}\n\n${body}` : body;
+}
+async function approve() {
+  const st = S[L]; if (st.status !== "done") return;
+  const opt = st.result.options[st.A], original = opt.text.trim(), edited = currentText();
+  let msg = LEADS[L].kind === "post" ? "Approved · log engagement after you post" : `Approved for ${LEADS[L].name}`;
+  if (st.result.signal === "edits" && edited !== original) {
+    const r = await (await fetch("/api/feedback/edit", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ agent: st.result.agent, brief: st.result.brief, original, edited }) })).json();
+    if (r.saved) msg = `Approved · your edit is a training pair (${r.changed_pct}% changed, ${r.queued} queued)`;
+  }
+  opt.text = edited; st.status = "approved"; renderLeads(); renderCompose(); toast(msg);
+}
+async function logEngagement() {
+  const st = S[L], imp = +$("imp").value, lk = +$("lk").value;
+  if (!imp) return $("imp").focus();
   const r = await (await fetch("/api/feedback/engagement", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ agent: cur.agent, brief: cur.brief, text: $("#result").innerText.trim(), impressions: imp, engagements: eng }) })).json();
-  $("#learnNote").textContent = `Logged · ${r.per_1k} per 1,000 impressions · ${r.queued} results queued for the next LoRA run.`;
-};
+    body: JSON.stringify({ agent: st.result.agent, brief: st.result.brief, text: st.result.options[st.A].text, impressions: imp, engagements: lk }) })).json();
+  toast(`Logged · ${r.per_1k} per 1,000 impressions · ${r.queued} results queued for training`);
+}
+function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); setTimeout(() => e.classList.remove("show"), 2400); }
 
-status(); agents();
+// ---------- keys + tooltip ----------
+$("intent").addEventListener("input", updateGhost);
+$("intent").addEventListener("keydown", (e) => {
+  if (e.key === "Tab") { e.preventDefault(); if (S[L].status === "idle") { $("intent").value = LEADS[L].suggest; updateGhost(); } }
+  else if (e.key === "Enter" && !(e.metaKey || e.ctrlKey)) { e.preventDefault(); generate(); }
+});
+document.addEventListener("keydown", (e) => {
+  const editing = document.activeElement && document.activeElement.isContentEditable;
+  if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !editing) { e.preventDefault(); switchLead((L + (e.key === "ArrowDown" ? 1 : LEADS.length - 1)) % LEADS.length); }
+  else if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); approve(); }
+});
+$("send").onclick = approve;
+
+const tip = $("tip");
+document.addEventListener("mouseover", (e) => {
+  const f = e.target.closest(".fx");
+  if (!f) { tip.classList.remove("show"); return; }
+  const st = S[L], opt = (st.result || st.pending || { options: [{}] }).options[st.A || 0];
+  const sp = (opt.spans || [])[+f.dataset.i];
+  if (!sp) return;
+  const state = f.classList.contains("ok") ? "ok" : f.classList.contains("bad") ? "bad" : "wait";
+  const head = { ok: "✓ Verified against memory", bad: "✕ Not found in memory", wait: "Checking…" }[state];
+  tip.innerHTML = `<div class="v ${state === "ok" ? "" : state}">${head}</div><div class="m">${esc(sp.verified ? sp.fact : sp.quote)}</div><div class="s">${esc(sp.verified ? sp.source : "No fact in company memory backs this")}</div>`;
+  const r = f.getBoundingClientRect();
+  tip.style.left = Math.min(r.left, innerWidth - 310) + "px";
+  let top = r.top - tip.offsetHeight - 10; if (top < 10) top = r.bottom + 10;
+  tip.style.top = top + "px"; tip.classList.add("show");
+});
+
+(async () => {
+  STATUS = await (await fetch("/api/status")).json();
+  const local = STATUS.writer_base_url && STATUS.writer_base_url !== "openai";
+  $("run").innerHTML = STATUS.mock ? `<span class="dot mock"></span>Mock mode · no model calls`
+    : `<span class="dot"></span>${local ? "Running locally" : "Live"} · ${esc(writerName())} · memory ${STATUS.memory === "gbrain" ? "GBrain" : "JSON"}`;
+  LEADS = await (await fetch("/api/leads")).json();
+  S = LEADS.map(() => ({ status: "idle", intent: "", A: 0 }));
+  renderLeads(); renderCompose(); updateGhost(); $("intent").focus();
+})();
 </script>
 </body>
 </html>

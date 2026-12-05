@@ -2,21 +2,273 @@
   "brand": "Tidepool Roasters",
   "note": "Fictional demo brand. Every fact has a source and a date so it can be checked, corrected or deleted.",
   "facts": [
-    {"id": "about-founded", "text": "Tidepool Roasters is a small coffee roaster founded in 2019 in Kamakura, Japan.", "source": "brand-book.pdf p.2", "date": "2026-03-01", "tags": ["about", "brand"]},
-    {"id": "about-roast-days", "text": "Tidepool roasts every Tuesday and Friday and ships within 24 hours of roasting.", "source": "ops-handbook.md", "date": "2026-10-14", "tags": ["about", "product", "shipping"]},
-    {"id": "product-low-tide", "text": "Low Tide is Tidepool's new cold brew: steeped for 18 hours, sold in 500 ml glass bottles.", "source": "product-sheet-low-tide.pdf", "date": "2026-11-20", "tags": ["product", "cold-brew", "launch"]},
-    {"id": "price-low-tide", "text": "Low Tide costs 680 yen per 500 ml bottle.", "source": "pricing-2026-12.xlsx", "date": "2026-11-28", "tags": ["price", "cold-brew", "launch"]},
-    {"id": "launch-low-tide", "text": "Low Tide goes on sale on December 12, 2026, in the Kamakura shop and online.", "source": "launch-plan.md", "date": "2026-11-28", "tags": ["launch", "cold-brew", "dates"]},
-    {"id": "origin-beans", "text": "Low Tide uses a single-origin washed coffee from Huila, Colombia.", "source": "green-coffee-contracts.xlsx", "date": "2026-09-30", "tags": ["product", "cold-brew", "origin"]},
-    {"id": "tasting-notes", "text": "Tasting notes for Low Tide, from the roaster: cocoa, red apple, and a clean, low-acid finish.", "source": "cupping-notes-2026-11.md", "date": "2026-11-18", "tags": ["product", "cold-brew", "taste"]},
-    {"id": "packaging", "text": "Coffee bags are home-compostable; Low Tide bottles can be returned to the shop for a 50 yen refund.", "source": "sustainability-page.md", "date": "2026-08-01", "tags": ["product", "sustainability"]},
-    {"id": "shipping-free", "text": "Shipping is free in Japan on orders over 5,000 yen.", "source": "shop-policies.md", "date": "2026-07-01", "tags": ["shipping", "price"]},
-    {"id": "office-plan", "text": "The Office Plan delivers fresh coffee to workplaces in Tokyo and Kanagawa: 18,000 yen per month covers about 20 people.", "source": "office-plan-terms.pdf", "date": "2026-10-01", "tags": ["b2b", "office", "price", "sales"]},
-    {"id": "office-trial", "text": "New Office Plan customers can get a free two-week trial for up to 30 people.", "source": "office-plan-terms.pdf", "date": "2026-10-01", "tags": ["b2b", "office", "sales", "offer"]},
-    {"id": "case-study-studio", "text": "Case study: Minato Design Studio (40 people) switched to the Office Plan in May 2026 and cut its monthly coffee spend by 22%.", "source": "case-study-minato.pdf (customer-approved)", "date": "2026-09-15", "tags": ["b2b", "office", "sales", "proof"]},
-    {"id": "voice", "text": "Brand voice: plain, warm, a little dry. Short sentences. Talk like the roaster at the counter, not like an ad.", "source": "brand-book.pdf p.7", "date": "2026-03-01", "tags": ["voice", "rules"]},
-    {"id": "voice-banned", "text": "Never use: artisanal, elevate, unlock, journey, game-changer, indulge, curated. No exclamation marks.", "source": "brand-book.pdf p.8", "date": "2026-03-01", "tags": ["voice", "rules"]},
-    {"id": "claims-not-allowed", "text": "We are not certified organic and must never say organic. Never claim to be the best coffee in Japan or anywhere else.", "source": "legal-review-2026-04.md", "date": "2026-04-10", "tags": ["voice", "rules", "legal"]},
-    {"id": "audience", "text": "Main customers: people working from home and small offices in Tokyo and Kanagawa who want good coffee without fuss.", "source": "customer-research-2026.md", "date": "2026-06-20", "tags": ["audience", "about"]}
+    {
+      "id": "about-founded",
+      "text": "Tidepool Roasters is a small coffee roaster founded in 2019 in Kamakura, Japan.",
+      "source": "brand-book.pdf p.2",
+      "date": "2026-03-01",
+      "tags": [
+        "about",
+        "brand"
+      ]
+    },
+    {
+      "id": "about-roast-days",
+      "text": "Tidepool roasts every Tuesday and Friday and ships within 24 hours of roasting.",
+      "source": "ops-handbook.md",
+      "date": "2026-10-14",
+      "tags": [
+        "about",
+        "product",
+        "shipping"
+      ]
+    },
+    {
+      "id": "product-low-tide",
+      "text": "Low Tide is Tidepool's new cold brew: steeped for 18 hours, sold in 500 ml glass bottles.",
+      "source": "product-sheet-low-tide.pdf",
+      "date": "2026-11-20",
+      "tags": [
+        "product",
+        "cold-brew",
+        "launch"
+      ]
+    },
+    {
+      "id": "price-low-tide",
+      "text": "Low Tide costs 680 yen per 500 ml bottle.",
+      "source": "pricing-2026-12.xlsx",
+      "date": "2026-11-28",
+      "tags": [
+        "price",
+        "cold-brew",
+        "launch"
+      ]
+    },
+    {
+      "id": "launch-low-tide",
+      "text": "Low Tide goes on sale on December 12, 2026, in the Kamakura shop and online.",
+      "source": "launch-plan.md",
+      "date": "2026-11-28",
+      "tags": [
+        "launch",
+        "cold-brew",
+        "dates"
+      ]
+    },
+    {
+      "id": "origin-beans",
+      "text": "Low Tide uses a single-origin washed coffee from Huila, Colombia.",
+      "source": "green-coffee-contracts.xlsx",
+      "date": "2026-09-30",
+      "tags": [
+        "product",
+        "cold-brew",
+        "origin"
+      ]
+    },
+    {
+      "id": "tasting-notes",
+      "text": "Tasting notes for Low Tide, from the roaster: cocoa, red apple, and a clean, low-acid finish.",
+      "source": "cupping-notes-2026-11.md",
+      "date": "2026-11-18",
+      "tags": [
+        "product",
+        "cold-brew",
+        "taste"
+      ]
+    },
+    {
+      "id": "packaging",
+      "text": "Coffee bags are home-compostable; Low Tide bottles can be returned to the shop for a 50 yen refund.",
+      "source": "sustainability-page.md",
+      "date": "2026-08-01",
+      "tags": [
+        "product",
+        "sustainability"
+      ]
+    },
+    {
+      "id": "shipping-free",
+      "text": "Shipping is free in Japan on orders over 5,000 yen.",
+      "source": "shop-policies.md",
+      "date": "2026-07-01",
+      "tags": [
+        "shipping",
+        "price"
+      ]
+    },
+    {
+      "id": "office-plan",
+      "text": "The Office Plan delivers fresh coffee to workplaces in Tokyo and Kanagawa: 18,000 yen per month covers about 20 people.",
+      "source": "office-plan-terms.pdf",
+      "date": "2026-10-01",
+      "tags": [
+        "b2b",
+        "office",
+        "price",
+        "sales"
+      ]
+    },
+    {
+      "id": "office-trial",
+      "text": "New Office Plan customers can get a free two-week trial for up to 30 people.",
+      "source": "office-plan-terms.pdf",
+      "date": "2026-10-01",
+      "tags": [
+        "b2b",
+        "office",
+        "sales",
+        "offer"
+      ]
+    },
+    {
+      "id": "case-study-studio",
+      "text": "Case study: Minato Design Studio (40 people) switched to the Office Plan in May 2026 and cut its monthly coffee spend by 22%.",
+      "source": "case-study-minato.pdf (customer-approved)",
+      "date": "2026-09-15",
+      "tags": [
+        "b2b",
+        "office",
+        "sales",
+        "proof"
+      ]
+    },
+    {
+      "id": "voice",
+      "text": "Brand voice: plain, warm, a little dry. Short sentences. Talk like the roaster at the counter, not like an ad.",
+      "source": "brand-book.pdf p.7",
+      "date": "2026-03-01",
+      "tags": [
+        "voice",
+        "rules"
+      ]
+    },
+    {
+      "id": "voice-banned",
+      "text": "Never use: artisanal, elevate, unlock, journey, game-changer, indulge, curated. No exclamation marks.",
+      "source": "brand-book.pdf p.8",
+      "date": "2026-03-01",
+      "tags": [
+        "voice",
+        "rules"
+      ]
+    },
+    {
+      "id": "claims-not-allowed",
+      "text": "We are not certified organic and must never say organic. Never claim to be the best coffee in Japan or anywhere else.",
+      "source": "legal-review-2026-04.md",
+      "date": "2026-04-10",
+      "tags": [
+        "voice",
+        "rules",
+        "legal"
+      ]
+    },
+    {
+      "id": "audience",
+      "text": "Main customers: people working from home and small offices in Tokyo and Kanagawa who want good coffee without fuss.",
+      "source": "customer-research-2026.md",
+      "date": "2026-06-20",
+      "tags": [
+        "audience",
+        "about"
+      ]
+    },
+    {
+      "id": "office-before-9",
+      "text": "Office Plan deliveries arrive before 9:00 on weekdays.",
+      "source": "ops-handbook.md",
+      "date": "2026-11-10",
+      "tags": [
+        "b2b",
+        "office",
+        "sales",
+        "shipping"
+      ]
+    },
+    {
+      "id": "tasting-box",
+      "text": "New office leads can get a free tasting box of two roasts.",
+      "source": "sales-policy.md",
+      "date": "2026-11-01",
+      "tags": [
+        "b2b",
+        "office",
+        "sales",
+        "offer"
+      ]
+    },
+    {
+      "id": "signoff",
+      "text": "Sales emails are signed by Kenji Mori, Tidepool Roasters.",
+      "source": "sales-policy.md",
+      "date": "2026-11-01",
+      "tags": [
+        "b2b",
+        "sales",
+        "rules"
+      ]
+    },
+    {
+      "id": "crm-yuki-role",
+      "text": "Yuki Tanaka is the office manager at Kumo, a design studio.",
+      "source": "CRM · Yuki Tanaka",
+      "date": "2026-12-02",
+      "tags": [
+        "crm",
+        "lead-yuki"
+      ]
+    },
+    {
+      "id": "crm-kumo-move",
+      "text": "Kumo moved its office to Nakameguro, Tokyo on December 2.",
+      "source": "CRM · Yuki Tanaka",
+      "date": "2026-12-02",
+      "tags": [
+        "crm",
+        "lead-yuki"
+      ]
+    },
+    {
+      "id": "crm-ren-role",
+      "text": "Ren Ito is the COO of Paperline.",
+      "source": "CRM · Ren Ito",
+      "date": "2026-11-28",
+      "tags": [
+        "crm",
+        "lead-ren"
+      ]
+    },
+    {
+      "id": "crm-paperline-size",
+      "text": "Paperline has 40 employees and 6 open roles.",
+      "source": "CRM · Ren Ito",
+      "date": "2026-11-28",
+      "tags": [
+        "crm",
+        "lead-ren"
+      ]
+    },
+    {
+      "id": "crm-mia-role",
+      "text": "Mia Sato is the ops lead at Hachi.",
+      "source": "CRM · Mia Sato",
+      "date": "2026-12-01",
+      "tags": [
+        "crm",
+        "lead-mia"
+      ]
+    },
+    {
+      "id": "crm-mia-post",
+      "text": "Mia Sato posted on X on December 1 that the office coffee at Hachi is bad.",
+      "source": "CRM · X post",
+      "date": "2026-12-01",
+      "tags": [
+        "crm",
+        "lead-mia"
+      ]
+    }
   ]
 }

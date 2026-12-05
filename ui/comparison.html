@@ -40,7 +40,7 @@
 <header class="bar">
   <a class="wordmark" href="/">Shakespeare</a>
   <span class="status">Comparison</span>
-  <nav><a href="/">Write</a><a href="/architecture">Architecture</a><a class="on" href="/comparison">Comparison</a></nav>
+  <nav><a href="/">Compose</a><a href="/ask">Ask</a><a href="/architecture">Architecture</a><a class="on" href="/comparison">Comparison</a></nav>
 </header>
 
 <main>
@@ -68,7 +68,7 @@
     <div><div class="label">Unsupported claims · all briefs</div><div id="bClaims"></div></div>
   </div>
 
-  <p class="method">Slop score uses EQ-Bench's published slop-score formula (MIT): 60% overused words, 25% "not X, but Y" patterns, 15% overused trigrams, scaled 0–100 against their model leaderboard, plus our list of marketing clichés. Unsupported claims: numbers or claims that no fact in company memory backs. Both systems get the same brief and the same facts.</p>
+  <p class="method">Slop score uses EQ-Bench's published slop-score formula (MIT): 60% overused words, 25% "not X, but Y" patterns, 15% overused trigrams, scaled 0–100 against their model leaderboard, plus our list of marketing clichés. WritingBench (Wu et al., 2025, Apache-2.0): 5 criteria written for this exact request, each scored 1–10 with WritingBench's judge prompt; both responses are judged on the same 5 criteria, with our OpenAI model as judge instead of their critic model. Unsupported claims: numbers or claims that no fact in company memory backs. Both systems get the same brief and the same facts.</p>
 </main>
 
 <script>
@@ -89,11 +89,17 @@ function flags(r) {
 function fill(id, label, r) {
   $(id).innerHTML = `<div class="who"><span class="label">${label}</span></div><div class="score">${r.slop}</div>
     <div class="sub">slop · unsupported claims <b>${(r.unsupported || []).length}</b> · rule breaks <b>${(r.violations || []).length}</b></div>
+    <div class="sub wb" style="margin-top:6px">WritingBench <b>…</b></div>
     <div class="txt">${highlight(r.text, r.hits)}</div>${flags(r)}`;
+}
+function fillWB(id, w) {
+  const el = document.querySelector(id + " .wb");
+  if (el && w) el.innerHTML = `WritingBench <b>${w.score}/10</b> · ` + w.criteria.map((c) => `${esc(c.name)} ${c.score}`).join(" · ");
 }
 
 const LABELS = { router: "Routing", factory: "Deploying a new agent", spec: "Spec", build: "Build", audition: "Testing", deploy: "Deploy",
-  memory: "Reading company memory", write: "Writing", cleanup: "Cleaning up once", compare: "Plain model" };
+  memory: "Reading company memory", write: "Writing", cleanup: "Cleaning up once", compare: "Plain model",
+  result: "WritingBench: scoring both on 5 criteria", writingbench: "Scored" };
 async function follow(id) {
   let since = 0;
   for (;;) {
@@ -102,6 +108,7 @@ async function follow(id) {
       since = ev.i + 1;
       if (LABELS[ev.station]) $("#progress").textContent = LABELS[ev.station] + " …";
       if (ev.station === "compare") { fill("#colBase", "Plain model", ev.data.baseline); fill("#colOurs", "Shakespeare agent", ev.data.ours); }
+      if (ev.station === "writingbench") { fillWB("#colBase", ev.data.baseline); fillWB("#colOurs", ev.data.ours); }
       if (ev.station === "run" && ev.status === "fail") { $("#progress").textContent = ev.title; return done(); }
       if (ev.station === "run" && ev.status === "end") { $("#progress").textContent = "Done"; return done(); }
     }

@@ -31,7 +31,8 @@ cp .env.example .env          # add OPENAI_API_KEY (without it: MOCK mode, canne
 python app.py
 ```
 
-- http://localhost:8000: ask for writing
+- http://localhost:8000: compose. Pick a lead (from the CRM) or a post, say what it should do (Tab accepts the suggestion), Enter writes. Hover any underlined fact to see its source in company memory. Edit the text, then Approve: your edit becomes a training pair. Posts log engagement after approval.
+- http://localhost:8000/ask: the simple "What are you looking for?" page
 - http://localhost:8000/architecture: step-by-step architecture (→ / space)
 - http://localhost:8000/comparison: same brief, plain model vs our agent, plus a column to paste and score any other model's output
 
@@ -59,8 +60,10 @@ The writer slot speaks the OpenAI API, so a local model is a config change (e.g.
 - **Simulated, labeled in the UI:** adapter history (`training/adapters.json`) and `training/outcomes_simulated.jsonl`.
 - **Demo brand:** Tidepool Roasters is fictional.
 
-## The benchmark
+## The benchmarks
 
-Slop score is ported from [EQ-Bench slop-score](https://github.com/sam-paech/slop-score) (MIT): 60% slop words, 25% "not X, but Y" patterns, 15% slop trigrams, normalized to the range seen on their leaderboard. We add a marketing cliché list, because their lists target fiction; `score_eqbench_lists` reports the score with their lists only. This is their formula on our briefs, not a placement on their leaderboard.
+**WritingBench** ([Wu et al., 2025](https://arxiv.org/abs/2503.05244), [repo](https://github.com/X-PLUG/WritingBench), Apache-2.0): for each request we generate 5 criteria specific to it (with 1–10 rubrics), then score the response on each with WritingBench's own judge prompt; the score is the mean. In comparisons, both responses are judged on the same 5 criteria. WritingBench also ships a fine-tuned critic model; without a GPU we use our OpenAI model as the judge (`qa/writingbench.py`).
+
+**Slop score** is ported from [EQ-Bench slop-score](https://github.com/sam-paech/slop-score) (MIT): 60% slop words, 25% "not X, but Y" patterns, 15% slop trigrams, normalized to the range seen on their leaderboard. We add a marketing cliché list, because their lists target fiction; `score_eqbench_lists` reports the score with their lists only. This is their formula on our briefs, not a placement on their leaderboard.
 
 See `CONTRACT.md` for how the pieces connect.

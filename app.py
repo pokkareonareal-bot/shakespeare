@@ -1,7 +1,8 @@
 """Web server. Run:  python app.py   then open http://localhost:8000
 
 Pages
-  /              ask: "What are you looking for?"
+  /              compose: leads + intent -> agent writes, every fact sourced
+  /ask           simple page: "What are you looking for?"
   /architecture  step-by-step architecture (for the video)
   /comparison    same brief, plain model vs our agent (for the slides)
 
@@ -29,6 +30,7 @@ UI = config.ROOT / "ui"
 
 class Req(BaseModel):
     request: str
+    lead: str | None = None
 
 
 class Edit(BaseModel):
@@ -52,6 +54,7 @@ class Text(BaseModel):
 
 def _start(kind: str, text: str, **kw) -> dict:
     run_id = new_run(kind, text)
+    kw = {k: v for k, v in kw.items() if v is not None}
 
     def go():
         try:
@@ -65,12 +68,17 @@ def _start(kind: str, text: str, **kw) -> dict:
 
 @app.post("/api/ask")
 def api_ask(r: Req):
-    return _start("ask", r.request)
+    return _start("ask", r.request, lead_id=r.lead)
 
 
 @app.post("/api/compare")
 def api_compare(r: Req):
-    return _start("compare", r.request, compare=True)
+    return _start("compare", r.request, compare=True, lead_id=r.lead)
+
+
+@app.get("/api/leads")
+def api_leads():
+    return svc.leads()
 
 
 @app.get("/api/runs/{run_id}/events")
@@ -127,6 +135,11 @@ def api_bench():
 @app.get("/")
 def index():
     return FileResponse(UI / "index.html")
+
+
+@app.get("/ask")
+def ask_page():
+    return FileResponse(UI / "ask.html")
 
 
 @app.get("/architecture")

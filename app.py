@@ -23,6 +23,7 @@ from core import config, memory, registry
 from core.events import new_run, read_events
 from qa import claims, slop
 from service import ask as svc
+from service import agents as agents_svc
 from service import workspace
 
 app = FastAPI(title="Shakespeare: self-improving writing agents")
@@ -163,6 +164,11 @@ def api_agents():
     return reg
 
 
+@app.get("/api/agents/detail")
+def api_agents_detail():
+    return agents_svc.detail()
+
+
 @app.get("/api/status")
 def api_status():
     return {"mock": config.MOCK, "brand": config.BRAND_NAME, "agent_model": config.AGENT_MODEL,
@@ -179,6 +185,11 @@ def api_bench():
 @app.get("/")
 def index():
     return FileResponse(UI / "index.html")
+
+
+@app.get("/agents")
+def agents_page():
+    return FileResponse(UI / "agents.html")
 
 
 @app.get("/ask")

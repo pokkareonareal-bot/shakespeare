@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shakespeare · Agents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+:root{--bg:#000;--fg:#f5f5f5;--mute:#7a7a7a;--dim:#454545;--line:#1c1c1c;--red:#ff5a4e;--ok:#7fe0b8;--sans:'Inter',-apple-system,'Helvetica Neue',sans-serif}
+html,body{min-height:100%;background:var(--bg);color:var(--fg);font-family:var(--sans);font-weight:300}
+a{color:inherit;text-decoration:none}
+.app{padding:0 clamp(24px,3vw,48px) 80px}
+header{height:72px;display:flex;align-items:center}
+.brand{font-size:17px;font-weight:500;letter-spacing:.02em}
+header nav{display:flex;gap:22px;margin-left:44px;margin-right:auto;border-left:1px solid var(--line);padding-left:28px}
+header nav a{font-size:14px;font-weight:400;color:var(--mute);padding:6px 0;border-bottom:1px solid transparent}
+header nav a:hover{color:var(--fg)}
+header nav a.on{color:var(--fg);border-color:var(--fg)}
+.label{font-size:13px;font-weight:400;color:var(--mute)}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:8px;vertical-align:1px}
+.dot.mock{background:var(--red)}
+main{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(28px,4vw,64px);padding-top:clamp(18px,4vh,44px)}
+.agent{padding:14px 0;cursor:pointer;opacity:.35;transition:opacity .2s}
+.agent:hover,.agent.on{opacity:1}
+.agent .n{font-size:16px;font-weight:400}
+.agent .t{font-size:13px;color:var(--mute);margin-top:3px}
+h1{font-size:clamp(30px,4.6vh,46px);font-weight:300;letter-spacing:-.02em;line-height:1.1}
+.sub{font-size:15px;color:var(--mute);margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:36px 0 8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stat{padding:20px 20px 20px 0;border-right:1px solid var(--line)}
+.stat+.stat{padding-left:20px}
+.stat:last-child{border-right:0}
+.stat .v{font-size:34px;font-weight:300;letter-spacing:-.02em}
+.stat .k{font-size:12px;font-weight:400;color:var(--mute);margin-top:4px}
+section{display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px;padding:36px 0;border-bottom:1px solid var(--line)}
+section h2{font-size:15px;font-weight:400}
+section h2 small{display:block;font-size:13px;font-weight:300;color:var(--mute);margin-top:6px;line-height:1.5}
+.empty{font-size:14px;color:var(--dim)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.chip{font-size:12px;font-weight:400;color:var(--mute);border:1px solid #2a2a2a;border-radius:999px;padding:4px 10px}
+.src{display:grid;grid-template-columns:140px 1fr 30px;gap:14px;align-items:center;font-size:13px;color:var(--mute);margin:7px 0}
+.track{height:1px;background:var(--line);position:relative}
+.fill{position:absolute;left:0;top:-2px;height:5px;background:var(--fg);transition:width .7s ease}
+.fill.dim{background:#555}
+.facts{margin-top:18px;max-height:0;overflow:hidden;transition:max-height .4s ease}
+.facts.open{max-height:1200px}
+.fact{font-size:14px;line-height:1.5;padding:9px 0;border-top:1px solid var(--line);color:#d8d8d8}
+.fact span{font-size:12px;font-weight:400;color:var(--dim);margin-left:10px}
+.link{background:none;border:none;color:var(--mute);font:400 13px var(--sans);cursor:pointer;text-decoration:underline;text-underline-offset:3px;margin-top:14px}
+.post{display:grid;grid-template-columns:minmax(0,1fr) 220px 70px;gap:18px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.post:first-child{border-top:0}
+.post .x{font-size:14px;line-height:1.5;color:#d8d8d8}
+.post .m{font-size:12px;font-weight:400;color:var(--mute);margin-top:4px}
+.post .m b{color:var(--ok);font-weight:400}
+.post .r{font-size:20px;text-align:right}
+.post .r small{display:block;font-size:11px;font-weight:400;color:var(--mute)}
+.pair{font-size:13px;color:var(--mute);padding:10px 0;border-top:1px solid var(--line)}
+.pair b{color:var(--fg);font-weight:400}
+.edit{padding:14px 0;border-top:1px solid var(--line)}
+.edit:first-child{border-top:0}
+.edit .h{font-size:12px;font-weight:400;color:var(--mute);margin-bottom:8px}
+.edit .h b{color:var(--ok);font-weight:400}
+.edit .d{font-size:14px;line-height:1.65;color:#d8d8d8;white-space:pre-wrap}
+.edit del{color:var(--red);text-decoration:line-through;opacity:.8}
+.edit ins{color:var(--ok);text-decoration:none}
+.line{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.st{border:1px solid #2a2a2a;border-radius:10px;padding:12px 14px}
+.st .a{font-size:11px;font-weight:400;color:var(--mute)}
+.st .b{font-size:15px;font-weight:400;margin:3px 0}
+.st .c{font-size:12px;color:var(--mute)}
+.st .c .ok{color:var(--ok)}
+.arrow{width:26px;height:1px;background:#333}
+.lesson{font-size:13px;color:var(--mute);padding:8px 0;border-top:1px solid var(--line)}
+.adapter{display:flex;align-items:baseline;gap:18px}
+.adapter .big{font-size:26px}
+.note{font-size:13px;color:var(--mute);margin-top:10px;line-height:1.6;max-width:640px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <a class="brand" href="/">Shakespeare</a>
+    <nav><a href="/">Write</a><a class="on" href="/agents">Agents</a></nav>
+    <div class="label" id="run"></div>
+  </header>
+  <main>
+    <div><div class="label" style="margin-bottom:8px">Agents</div><div id="list"></div></div>
+    <div id="detail"><div class="empty">No agents yet. Ask for something on the Write page and the factory builds one.</div></div>
+  </main>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const snip = (t, n = 150) => (t.length > n ? t.slice(0, n) + "…" : t);
+let D = { agents: [] }, A = 0;
+
+// word-level diff: what the writer removed (red) and added (green)
+function diff(a, b) {
+  const x = a.split(/(\s+)/), y = b.split(/(\s+)/), n = x.length, m = y.length;
+  if (n * m > 400000) return esc(b);
+  const L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = x[i] === y[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  let i = 0, j = 0, out = "";
+  while (i < n && j < m) {
+    if (x[i] === y[j]) { out += esc(x[i]); i++; j++; }
+    else if (L[i + 1][j] >= L[i][j + 1]) out += `<del>${esc(x[i++])}</del>`;
+    else out += `<ins>${esc(y[j++])}</ins>`;
+  }
+  while (i < n) out += `<del>${esc(x[i++])}</del>`;
+  while (j < m) out += `<ins>${esc(y[j++])}</ins>`;
+  return out;
+}
+
+function renderList() {
+  $("list").innerHTML = D.agents.map((a, i) => `<div class="agent ${i === A ? "on" : ""}" data-i="${i}"><div class="n">${esc(a.title)}</div><div class="t">v${a.version} · learns from ${a.signal === "engagement" ? "engagement" : "edits"}</div></div>`).join("");
+  document.querySelectorAll(".agent").forEach((e) => (e.onclick = () => { A = +e.dataset.i; renderList(); renderDetail(); }));
+}
+
+function renderDetail() {
+  const a = D.agents[A]; if (!a) return;
+  const mem = D.memory === "gbrain" ? "GBrain" : "company memory (JSON)";
+  const bySrc = {}, sources = new Set();
+  a.facts.forEach((f) => { sources.add(f.source.split(" p.")[0].split(" (")[0]); f.tags.filter((t) => a.fact_tags.includes(t)).forEach((t) => (bySrc[t] = (bySrc[t] || 0) + 1)); });
+  const srcs = Object.entries(bySrc).sort((p, q) => q[1] - p[1]);
+  const maxSrc = Math.max(...srcs.map((s) => s[1]), 1);
+  const maxRate = Math.max(...a.posts.map((p) => p.per_1k), 1);
+  const rv = a.review || {}, nrev = Object.values(rv).filter(Boolean).length, trev = Object.keys(rv).length;
+  const check = (ok) => (ok ? '<span class="ok">✓</span>' : "✕");
+
+  let h = `<h1>${esc(a.title)}</h1><div class="sub">Writes ${esc(a.task || "")} · built by the factory${a.deployed_at ? " on " + esc(a.deployed_at) : ""} · optimizes ${esc(a.metric || "")}</div>
+  <div class="stats">
+    <div class="stat"><div class="v">${a.facts.length}</div><div class="k">facts it can use</div></div>
+    <div class="stat"><div class="v">${a.generated}</div><div class="k">pieces written · ${a.approved} approved</div></div>
+    <div class="stat"><div class="v">${a.posts.length}</div><div class="k">posts with engagement logged</div></div>
+    <div class="stat"><div class="v">${a.edits.length}</div><div class="k">edits from the writer</div></div>
+    <div class="stat"><div class="v">${a.examples.length}</div><div class="k">learned examples in its prompt</div></div>
+  </div>`;
+
+  // knowledge
+  h += `<section><h2>Knows<small>Facts from ${mem}. Every claim it writes is checked against these. Facts stay in memory, never in model weights.</small></h2><div>
+    <div class="label" style="margin-bottom:10px">Facts by topic</div>
+    ${srcs.map(([s, n]) => `<div class="src"><span>${esc(s)}</span><div class="track"><div class="fill" style="width:${(n / maxSrc) * 100}%"></div></div><span>${n}</span></div>`).join("")}
+    <div class="label" style="margin:22px 0 10px">From ${sources.size} source documents</div>
+    <div class="chips">${[...sources].map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>
+    <button class="link" id="showFacts">Show all ${a.facts.length} facts</button>
+    <div class="facts" id="facts">${a.facts.map((f) => `<div class="fact">${esc(f.text)}<span>${esc(f.source)} · ${esc(f.date)}</span></div>`).join("")}</div>
+  </div></section>`;
+
+  // engagement
+  h += `<section><h2>Learns from engagement<small>Posts with above-average engagement become examples in its next prompt. Winner and loser on the same brief become a weighted LoRA training pair.</small></h2><div>`;
+  if (!a.posts.length) h += `<div class="empty">${a.signal === "engagement" ? "No engagement logged yet. Approve a post on the Write page, then log impressions and likes." : "This agent learns from edits, not engagement."}</div>`;
+  else {
+    h += a.posts.map((p) => `<div class="post"><div><div class="x">${esc(snip(p.text))}</div><div class="m">${p.engagements} engagements / ${p.impressions} impressions${p.example ? " · <b>used as an example</b>" : ""}</div></div>
+      <div class="track"><div class="fill ${p.example ? "" : "dim"}" style="width:${(p.per_1k / maxRate) * 100}%"></div></div><div class="r">${p.per_1k}<small>per 1,000</small></div></div>`).join("");
+    h += a.pairs.map((p) => `<div class="pair"><b>Training pair · weight ${p.weight}</b> (z = ${p.z}) · winner: “${esc(snip(p.winner, 70))}” beats “${esc(snip(p.loser, 70))}”</div>`).join("");
+  }
+  h += `</div></section>`;
+
+  // edits
+  h += `<section><h2>Learns from edits<small>What the writer changed before approving. Red was removed, green was added. Each edit is a training pair: edited beats draft.</small></h2><div>`;
+  h += a.edits.length ? a.edits.map((e) => `<div class="edit"><div class="h">${e.changed}% of words changed${e.example ? " · <b>used as an example</b>" : ""}</div><div class="d">${diff(e.original, e.edited)}</div></div>`).join("")
+    : `<div class="empty">${a.signal === "edits" ? "No edits yet. Change a draft on the Write page before you approve it." : "This agent learns from engagement, not edits."}</div>`;
+  h += `</div></section>`;
+
+  // factory provenance
+  h += `<section><h2>Built by the factory<small>How this agent was made, and what it learned from failed reviews and tests along the way.</small></h2><div>
+    <div class="line">
+      <div class="st"><div class="a">Stage 1</div><div class="b">Spec</div><div class="c">${(a.rules.banned_words || []).length} banned words</div></div>
+      <div class="st"><div class="a">Stage 3</div><div class="b">Build</div><div class="c">prompt + config</div></div>
+      <div class="st"><div class="a">Stage 5</div><div class="b">Review</div><div class="c">${trev ? check(nrev === trev) + ` ${nrev}/${trev} checks` : "not recorded"}</div></div>
+      <div class="st"><div class="a">Stage 4</div><div class="b">Test</div><div class="c">slop ${a.test.slop ?? "–"} · ${a.test.unsupported_claims ?? "–"} unsupported claims</div></div>
+      <div class="st"><div class="a">Stage 6</div><div class="b">Deploy</div><div class="c">v${a.version}</div></div>
+    </div>
+    ${trev ? `<div class="note">Review: ${Object.entries(rv).map(([k, v]) => `${check(v)} ${esc(k.replace(/_/g, " "))}`).join(" · ")}</div>` : ""}
+    ${a.lessons.length ? `<div style="margin-top:18px"><div class="label" style="margin-bottom:6px">Lessons written into its prompt</div>${a.lessons.map((l) => `<div class="lesson">${esc(l)}</div>`).join("")}</div>` : ""}
+  </div></section>`;
+
+  // adapter
+  h += `<section style="border-bottom:0"><h2>LoRA adapter<small>The fine-tuned weights for this agent.</small></h2><div>
+    <div class="adapter"><span class="big">Not trained yet</span><span class="label">${a.adapter.pairs_ready} training pair${a.adapter.pairs_ready === 1 ? "" : "s"} ready</span></div>
+    <div class="note">Today this agent improves through the examples above, not through its weights. The pairs train a LoRA with DPO on a GPU: <span style="color:var(--fg)">python -m training.cycle</span>. A new adapter must pass the eval gate or it is rolled back.</div>
+  </div></section>`;
+
+  $("detail").innerHTML = h;
+  $("showFacts").onclick = () => { const f = $("facts"); f.classList.toggle("open"); $("showFacts").textContent = f.classList.contains("open") ? "Hide facts" : `Show all ${a.facts.length} facts`; };
+}
+
+(async () => {
+  const s = await (await fetch("/api/status")).json();
+  const local = s.writer_base_url && s.writer_base_url !== "openai";
+  $("run").innerHTML = s.mock ? `<span class="dot mock"></span>Mock mode` : `<span class="dot"></span>${local ? "Running locally" : "Live"}`;
+  D = await (await fetch("/api/agents/detail")).json();
+  if (D.agents.length) { renderList(); renderDetail(); }
+})();
+</script>
+</body>
+</html>

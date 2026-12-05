@@ -137,7 +137,7 @@ main{display:grid;grid-template-columns:230px minmax(0,1fr) 300px;gap:clamp(28px
   <header>
     <div class="brand">Shakespeare</div>
     <div class="projects" id="projects"></div>
-    <nav><a href="/architecture" target="_blank">Architecture</a><a href="/comparison" target="_blank">Comparison</a></nav>
+    <nav><a href="/agents">Agents</a></nav>
     <div class="label" id="run"></div>
   </header>
   <main>
@@ -543,8 +543,7 @@ tip.style.zIndex = 30;
 (async () => {
   STATUS = await (await fetch("/api/status")).json();
   const local = STATUS.writer_base_url && STATUS.writer_base_url !== "openai";
-  $("run").innerHTML = STATUS.mock ? `<span class="dot mock"></span>Mock mode`
-    : `<span class="dot"></span>${local ? "Running locally" : "Live"} · ${esc(writerName())} · ${STATUS.memory === "gbrain" ? "GBrain" : "JSON"}`;
+  $("run").innerHTML = STATUS.mock ? `<span class="dot mock"></span>Mock mode` : `<span class="dot"></span>${local ? "Running locally" : "Live"}`;
   await loadWS();
   switchProject(0);
   $("intent").focus();

@@ -1,0 +1,68 @@
+{
+  "note": "Projects and the items inside them. Items with a facts_tag pull those CRM facts from company memory.",
+  "projects": [
+    {
+      "id": "p-office-sales",
+      "name": "Office sales · Tokyo",
+      "items": [
+        {
+          "id": "lead-yuki",
+          "kind": "email",
+          "name": "Yuki Tanaka",
+          "title": "Office manager, Kumo",
+          "note": "From CRM: Kumo moved to Nakameguro on Dec 2",
+          "suggest": "mention her move to Nakameguro and offer a free tasting box",
+          "facts_tag": "lead-yuki"
+        },
+        {
+          "id": "lead-ren",
+          "kind": "email",
+          "name": "Ren Ito",
+          "title": "COO, Paperline",
+          "note": "From CRM: team of 40, 6 open roles",
+          "suggest": "congratulate them on hiring and show how the office plan fits a growing team",
+          "facts_tag": "lead-ren"
+        },
+        {
+          "id": "lead-mia",
+          "kind": "email",
+          "name": "Mia Sato",
+          "title": "Ops lead, Hachi",
+          "note": "From CRM: posted about office coffee on Dec 1",
+          "suggest": "reference her post about bad office coffee and offer a taste test",
+          "facts_tag": "lead-mia"
+        }
+      ]
+    },
+    {
+      "id": "p-low-tide",
+      "name": "Low Tide launch",
+      "items": [
+        {
+          "id": "post-low-tide",
+          "kind": "post",
+          "name": "Launch post",
+          "title": "Instagram",
+          "note": "From launch plan: on sale Dec 12, 680 yen",
+          "suggest": "announce the launch with the price and the 18-hour steep"
+        },
+        {
+          "id": "i-tokyo-campaign",
+          "kind": "post",
+          "name": "Marketing campaign in Tokyo",
+          "title": "Instagram · week of Dec 12",
+          "note": "Launch week posts for Tokyo customers",
+          "suggest": "a launch-week post for people working from home in Tokyo, with the price and free shipping over 5,000 yen"
+        },
+        {
+          "id": "i-launch-email",
+          "kind": "email",
+          "name": "Email to subscribers",
+          "title": "Newsletter",
+          "note": "Announce Low Tide to existing customers",
+          "suggest": "announce Low Tide with the launch date, price and the bottle return"
+        }
+      ]
+    }
+  ]
+}

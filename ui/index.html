@@ -8,9 +8,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
 :root{--bg:#000;--fg:#f5f5f5;--mute:#7a7a7a;--dim:#454545;--line:#1c1c1c;--red:#ff5a4e;--ok:#7fe0b8;--sans:'Inter',-apple-system,'Helvetica Neue',sans-serif}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--sans);font-weight:300}
-.app{height:100vh;display:grid;grid-template-rows:72px minmax(0,1fr);padding:0 clamp(24px,4vw,64px)}
+.app{height:100vh;display:grid;grid-template-rows:72px minmax(0,1fr);padding:0 clamp(24px,3vw,48px)}
 .label{font-size:13px;font-weight:400;color:var(--mute)}
 header{display:flex;justify-content:space-between;align-items:center}
 header nav{display:flex;gap:22px;margin-left:40px;margin-right:auto}
@@ -19,7 +20,52 @@ header nav a:hover{color:var(--fg)}
 .brand{font-size:17px;font-weight:500;letter-spacing:.02em}
 .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:8px;vertical-align:1px}
 .dot.mock{background:var(--red)}
-main{display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(32px,6vw,96px);min-height:0;padding:clamp(20px,5vh,56px) 0 clamp(20px,4vh,44px)}
+main{display:grid;grid-template-columns:230px minmax(0,1fr) 300px;gap:clamp(28px,4vw,64px);min-height:0;padding:clamp(18px,4vh,44px) 0 clamp(18px,3vh,36px)}
+.projects{display:flex;gap:22px;align-items:center;margin-left:44px;margin-right:auto;border-left:1px solid var(--line);padding-left:28px}
+.ptab{background:none;border:none;font:400 14px var(--sans);color:var(--mute);cursor:pointer;padding:6px 0;border-bottom:1px solid transparent}
+.ptab:hover{color:var(--fg)}
+.ptab.on{color:var(--fg);border-color:var(--fg)}
+.plus{background:none;border:1px solid #2a2a2a;color:var(--mute);border-radius:999px;font:400 12px var(--sans);padding:5px 12px;cursor:pointer}
+.plus:hover{color:var(--fg);border-color:#555}
+.side{min-height:0;overflow:auto}
+.addform{display:flex;flex-direction:column;gap:10px;padding:14px 0;border-top:1px solid var(--line);margin-top:6px}
+.addform input{background:none;border:none;border-bottom:1px solid #2a2a2a;color:var(--fg);font:300 14px var(--sans);padding:6px 0;outline:none}
+.addform input:focus{border-color:#666}
+.kinds{display:flex;gap:6px}
+.kinds button{background:none;border:1px solid #2a2a2a;color:var(--mute);border-radius:999px;font:400 12px var(--sans);padding:4px 10px;cursor:pointer}
+.kinds button.on{color:var(--bg);background:var(--fg);border-color:var(--fg)}
+.addform .row{display:flex;gap:10px}
+.history{min-height:0;overflow:auto;padding-right:4px}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;cursor:pointer;transition:border-color .2s,opacity .2s;opacity:.55}
+.card:hover{border-color:#3a3a3a;opacity:1}
+.card.mine{opacity:1}
+.card .h{display:flex;justify-content:space-between;font-size:12px;font-weight:400;color:var(--mute);margin-bottom:6px}
+.card .h b{color:var(--fg);font-weight:400}
+.card .x{font-size:13px;line-height:1.5;color:#cfcfcf;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card .x strong{font-weight:400;color:var(--fg)}
+.card .f{font-size:11px;font-weight:400;color:var(--dim);margin-top:8px}
+.card .f .ok{color:var(--ok)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);display:grid;place-items:center;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal.show{opacity:1;pointer-events:auto}
+.sheet{width:min(1040px,92vw);height:min(720px,86vh);background:#070707;border:1px solid #222;border-radius:14px;display:grid;grid-template-columns:230px minmax(0,1fr);overflow:hidden}
+.versions{border-right:1px solid var(--line);padding:22px 18px;overflow:auto}
+.ver{padding:10px 0;cursor:pointer;opacity:.45;border-bottom:1px solid var(--line)}
+.ver:hover,.ver.on{opacity:1}
+.ver .a{font-size:13px;font-weight:400}
+.ver .b{font-size:12px;color:var(--mute);margin-top:2px}
+.view{padding:26px 32px;display:flex;flex-direction:column;min-height:0}
+.view .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.view .doc{overflow:auto;min-height:0;flex:1}
+.view .subj{font-size:30px}
+.view .body{font-size:17px}
+.pbtn{background:none;border:1px solid #2a2a2a;color:var(--fg);border-radius:999px;font:400 13px var(--sans);padding:8px 16px;cursor:pointer}
+.pbtn:hover{border-color:#666}
+.close{background:none;border:none;color:var(--mute);font:300 26px var(--sans);cursor:pointer;margin-left:14px}
+.promptbox{display:none;margin-top:16px;border-top:1px solid var(--line);padding-top:14px;font:400 12px/1.6 ui-monospace,Menlo,monospace;color:var(--mute);white-space:pre-wrap;max-height:240px;overflow:auto}
+.promptbox.show{display:block}
+.promptbox b{color:var(--fg);font-weight:500}
+.vfoot{display:flex;gap:18px;font-size:12px;font-weight:400;color:var(--mute);border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.vfoot b{color:var(--fg);font-weight:400}
 .group{margin-bottom:22px}
 .lead{padding:14px 0;cursor:pointer;opacity:.35;transition:opacity .2s;display:flex;justify-content:space-between;align-items:baseline}
 .lead:hover,.lead.on{opacity:1}
@@ -90,11 +136,22 @@ main{display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(32px,6vw,9
 <div class="app">
   <header>
     <div class="brand">Shakespeare</div>
+    <div class="projects" id="projects"></div>
     <nav><a href="/architecture" target="_blank">Architecture</a><a href="/comparison" target="_blank">Comparison</a></nav>
     <div class="label" id="run"></div>
   </header>
   <main>
-    <div id="leads"></div>
+    <div class="side">
+      <div id="leads"></div>
+      <button class="plus" id="addBtn">+ Add</button>
+      <div class="addform" id="addForm" hidden>
+        <div class="kinds" id="kinds"><button data-k="email" class="on">Email</button><button data-k="post">Post</button><button data-k="doc">Other</button></div>
+        <input id="fName" placeholder="Name, e.g. Email to Mia">
+        <input id="fTitle" placeholder="Detail, e.g. Ops lead, Hachi">
+        <input id="fNote" placeholder="Context (optional)">
+        <div class="row"><button class="plus" id="fSave">Add</button><button class="plus" id="fCancel">Cancel</button></div>
+      </div>
+    </div>
     <div class="compose">
       <div class="label" id="ctx" style="margin-bottom:8px"></div>
       <div class="field">
@@ -117,7 +174,22 @@ main{display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(32px,6vw,9
         </div>
       </div>
     </div>
+    <div class="history">
+      <div class="label" style="margin-bottom:12px">Generated</div>
+      <div id="cards"><div class="label" style="color:var(--dim)">Nothing yet in this project.</div></div>
+    </div>
   </main>
+</div>
+<div class="modal" id="modal">
+  <div class="sheet">
+    <div class="versions"><div class="label" style="margin-bottom:8px">Versions</div><div id="vers"></div></div>
+    <div class="view">
+      <div class="top"><div><div class="label" id="vMeta"></div></div>
+        <div><button class="pbtn" id="vPrompt">Prompt</button><button class="pbtn" id="vOpen" style="margin-left:8px">Open in editor</button><button class="close" id="vClose">×</button></div></div>
+      <div class="doc"><div class="subj" id="vSubj"></div><div class="body" id="vBody"></div><div class="promptbox" id="vPromptBox"></div></div>
+      <div class="vfoot" id="vFoot"></div>
+    </div>
+  </div>
 </div>
 <div class="tip" id="tip"></div>
 <div class="toast" id="toast"></div>
@@ -126,9 +198,13 @@ main{display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(32px,6vw,9
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-let LEADS = [], S = [], L = 0, RUN = 0, STATUS = {};
+const post = async (url, body) => (await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json();
+let WS = { projects: [] }, P = 0, LEADS = [], S = {}, L = 0, RUN = 0, STATUS = {}, HIST = [];
+const cur = () => S[LEADS[L].id] || (S[LEADS[L].id] = { status: "idle", intent: "", A: 0 });
+const stOf = (i) => S[LEADS[i].id] || (S[LEADS[i].id] = { status: "idle", intent: "", A: 0 });
+const PLACE = { email: "What should this email do?", post: "What should this post do?", doc: "What should this piece do?" };
 
-// ---------- status line (each message stays readable for a moment) ----------
+// ---------- status line ----------
 let queue = [], showing = false;
 function setStatus(text, err) {
   const s = $("status"); s.textContent = ""; s.classList.toggle("err", !!err);
@@ -137,14 +213,10 @@ function setStatus(text, err) {
   s.append(text);
 }
 function say(text) { queue.push(text); if (!showing) drain(); }
-async function drain() {
-  showing = true;
-  while (queue.length) { setStatus(queue.shift()); await sleep(650); }
-  showing = false;
-}
+async function drain() { showing = true; while (queue.length) { setStatus(queue.shift()); await sleep(650); } showing = false; }
 async function waitQueue() { while (showing || queue.length) await sleep(80); }
 
-// ---------- rendering ----------
+// ---------- text with fact spans ----------
 function rich(text, offset, spans, revealed) {
   let out = "", p = 0;
   const seg = (spans || []).map((sp, i) => ({ ...sp, i })).filter((sp) => sp.start >= offset && sp.end <= offset + text.length);
@@ -157,32 +229,72 @@ function rich(text, offset, spans, revealed) {
   }
   return out + esc(text.slice(p));
 }
-function renderOption(opt, revealed = () => true) {
-  $("subj").innerHTML = opt.subject ? rich(opt.subject, opt.subject_offset, opt.spans, revealed) : "";
-  $("body").innerHTML = rich(opt.body, opt.body_offset, opt.spans, revealed);
+function renderOption(opt, revealed = () => true, subjEl = $("subj"), bodyEl = $("body")) {
+  subjEl.innerHTML = opt.subject ? rich(opt.subject, opt.subject_offset, opt.spans, revealed) : "";
+  bodyEl.innerHTML = rich(opt.body, opt.body_offset, opt.spans, revealed);
+}
+
+// ---------- projects + items ----------
+function renderProjects() {
+  $("projects").innerHTML = WS.projects.map((p, i) => `<button class="ptab ${i === P ? "on" : ""}" data-i="${i}">${esc(p.name)}</button>`).join("") +
+    `<button class="plus" id="newProject">+ Project</button>`;
+  document.querySelectorAll(".ptab").forEach((e) => (e.onclick = () => switchProject(+e.dataset.i)));
+  $("newProject").onclick = async () => {
+    const name = prompt("Project name");
+    if (!name) return;
+    await post("/api/projects", { name });
+    await loadWS(); switchProject(WS.projects.length - 1);
+  };
 }
 function renderLeads() {
   const lab = { idle: "", gen: "Writing", done: "Draft", approved: "Approved" };
-  const row = (l, i) => `<div class="lead ${i === L ? "on" : ""}" data-i="${i}"><div><div class="n">${esc(l.name)}</div><div class="t">${esc(l.title)}</div></div><span class="st ${S[i].status}">${lab[S[i].status]}</span></div>`;
-  const groups = [["Leads", "email"], ["Posts", "post"]];
+  const row = (l, i) => `<div class="lead ${i === L ? "on" : ""}" data-i="${i}"><div><div class="n">${esc(l.name)}</div><div class="t">${esc(l.title || "")}</div></div><span class="st ${stOf(i).status}">${lab[stOf(i).status]}</span></div>`;
+  const groups = [["Emails", "email"], ["Posts", "post"], ["Other", "doc"]];
   $("leads").innerHTML = groups.map(([name, kind]) => {
     const items = LEADS.map((l, i) => [l, i]).filter(([l]) => l.kind === kind);
-    return items.length ? `<div class="group"><div class="label" style="margin-bottom:12px">${name}</div>${items.map(([l, i]) => row(l, i)).join("")}</div>` : "";
-  }).join("");
+    return items.length ? `<div class="group"><div class="label" style="margin-bottom:8px">${name}</div>${items.map(([l, i]) => row(l, i)).join("")}</div>` : "";
+  }).join("") || `<div class="label" style="color:var(--dim);margin-bottom:14px">No items yet.</div>`;
   document.querySelectorAll(".lead").forEach((e) => (e.onclick = () => switchLead(+e.dataset.i)));
 }
+async function loadWS() { WS = await (await fetch("/api/workspace")).json(); }
+function switchProject(i) {
+  if (LEADS.length && cur().status === "gen") cur().status = "idle";
+  RUN++; queue = []; setStatus("");
+  P = i; LEADS = WS.projects[P].items; L = 0;
+  renderProjects(); renderLeads();
+  if (LEADS.length) { $("intent").value = cur().intent; renderCompose(); updateGhost(); }
+  loadHistory();
+}
+
+// ---------- add item ----------
+let addKind = "email";
+$("addBtn").onclick = () => { $("addForm").hidden = false; $("addBtn").hidden = true; $("fName").focus(); };
+$("fCancel").onclick = () => { $("addForm").hidden = true; $("addBtn").hidden = false; };
+document.querySelectorAll("#kinds button").forEach((b) => (b.onclick = () => {
+  addKind = b.dataset.k; document.querySelectorAll("#kinds button").forEach((x) => x.classList.toggle("on", x === b));
+}));
+$("fSave").onclick = async () => {
+  const name = $("fName").value.trim();
+  if (!name) return $("fName").focus();
+  const item = await post("/api/items", { project: WS.projects[P].id, kind: addKind, name, title: $("fTitle").value, note: $("fNote").value });
+  ["fName", "fTitle", "fNote"].forEach((k) => ($(k).value = ""));
+  $("addForm").hidden = true; $("addBtn").hidden = false;
+  await loadWS(); LEADS = WS.projects[P].items; L = LEADS.findIndex((x) => x.id === item.id);
+  renderLeads(); $("intent").value = ""; renderCompose(); updateGhost(); $("intent").focus();
+};
+
+// ---------- compose ----------
 function renderCompose() {
-  const st = S[L], lead = LEADS[L], ready = st.status === "done" || st.status === "approved";
-  $("ctx").textContent = lead.note;
-  $("tabs").innerHTML = ready && st.result.options.length > 1
-    ? st.result.options.map((_, i) => `<button class="tab ${i === st.A ? "on" : ""}" data-i="${i}">${esc(st.result.options[i].label || "Option " + (i + 1))}</button>`).join("") : "";
-  document.querySelectorAll(".tab").forEach((e) => (e.onclick = () => { st.A = +e.dataset.i; renderCompose(); fade(); }));
+  if (!LEADS.length) return;
+  const st = cur(), lead = LEADS[L], ready = st.status === "done" || st.status === "approved";
+  $("ctx").textContent = lead.note || lead.title || "";
+  $("tabs").innerHTML = "";
   if (ready) {
     renderOption(st.result.options[st.A]);
     const editable = st.status === "done" ? "true" : "false";
     $("body").contentEditable = editable; $("subj").contentEditable = editable;
   } else if (st.status === "idle") {
-    $("subj").innerHTML = `<span class="empty">${lead.kind === "post" ? "What should this post do?" : "What should this email do?"}</span>`;
+    $("subj").innerHTML = `<span class="empty">${PLACE[lead.kind] || PLACE.doc}</span>`;
     $("body").innerHTML = ""; $("body").contentEditable = "false"; $("subj").contentEditable = "false";
   }
   $("bottom").classList.toggle("show", ready);
@@ -191,8 +303,8 @@ function renderCompose() {
   const sb = $("send"); sb.textContent = st.status === "approved" ? "Approved ✓" : "Approve"; sb.classList.toggle("done", st.status === "approved");
 }
 function renderFoot() {
-  const st = S[L], r = st.result, opt = r.options[st.A];
-  const bad = Math.max((opt.spans || []).filter((s) => !s.verified).length, st.A === 0 ? (r.unsupported || []).length : 0);
+  const st = cur(), r = st.result, opt = r.options[st.A];
+  const bad = Math.max((opt.spans || []).filter((s) => !s.verified).length, (r.unsupported || []).length);
   const facts = (opt.spans || []).filter((s) => s.verified).length;
   const chk = $("check");
   chk.className = "check" + (bad ? " warn" : "");
@@ -201,7 +313,7 @@ function renderFoot() {
   const wb = st.wb ? `<b>${st.wb.score}</b>/10` : "…";
   const npass = (r.tests || []).filter((t) => t.passed).length;
   $("scores").innerHTML = `<b>${npass}/${(r.tests || []).length}</b> tests · <b>${r.drafts_total}</b> drafts competed · Slop <b>${r.slop}</b> · WritingBench ${wb}`;
-  if (st.status === "approved" && st.result.signal === "engagement") {
+  if (st.status === "approved" && r.signal === "engagement") {
     $("scores").innerHTML = `<span class="eng">Impressions <input id="imp" type="number" placeholder="1200"> Likes <input id="lk" type="number" placeholder="48"> <button id="logEng">Log</button></span>`;
     $("logEng").onclick = logEngagement;
   }
@@ -216,22 +328,21 @@ function renderFoot() {
   $("details").innerHTML = html;
 }
 function fade() { const e = $("email"); e.classList.remove("fade"); void e.offsetWidth; e.classList.add("fade"); }
-
 function updateGhost() {
-  const typed = $("intent").value, sug = LEADS[L].suggest, g = $("ghost");
-  g.textContent = "";
-  if (S[L].status !== "idle" || !sug.toLowerCase().startsWith(typed.toLowerCase())) return;
+  const g = $("ghost"); g.textContent = "";
+  if (!LEADS.length) return;
+  const typed = $("intent").value, sug = LEADS[L].suggest || "";
+  if (!sug || cur().status !== "idle" || !sug.toLowerCase().startsWith(typed.toLowerCase())) return;
   const h = document.createElement("span"); h.className = "h"; h.textContent = typed;
   g.append(h, sug.slice(typed.length));
 }
 function switchLead(i) {
-  if (S[L].status === "gen") S[L].status = "idle";
+  if (cur().status === "gen") cur().status = "idle";
   RUN++; queue = []; setStatus("");
-  S[L].intent = $("intent").value;
-  L = i; $("intent").value = S[L].intent;
-  renderLeads(); renderCompose(); updateGhost(); fade(); $("intent").focus();
+  cur().intent = $("intent").value;
+  L = i; $("intent").value = cur().intent;
+  renderLeads(); renderCompose(); updateGhost(); fade(); renderCards(); $("intent").focus();
 }
-
 async function type(el, text, run) {
   el.innerHTML = ""; const tn = document.createTextNode(""), c = document.createElement("span");
   c.className = "cur"; c.textContent = "_"; el.append(tn, c);
@@ -245,7 +356,7 @@ const writerName = () => STATUS.writer_base_url && STATUS.writer_base_url !== "o
 function onEvent(ev, st, first) {
   const d = ev.data || {};
   switch (ev.station) {
-    case "lead": say(`Reading ${first}'s CRM record`); break;
+    case "lead": say(ev.title.startsWith("Read") ? `Reading ${first}'s CRM record` : ev.title); break;
     case "router": say(d.new ? "No agent for this yet · the software factory is building one" : `Using agent: ${ev.title.replace("Agent found: ", "")}`); break;
     case "spec": if (ev.status === "done") say(`Factory · spec: ${d.spec.title}`); break;
     case "build": if (ev.status === "start") say(`Factory · build${/attempt (\d)/.test(ev.title) && RegExp.$1 !== "1" ? " (attempt " + RegExp.$1 + ")" : ""}`); break;
@@ -265,20 +376,21 @@ function onEvent(ev, st, first) {
       break;
     }
     case "result": st.pending = d; break;
-    case "writingbench": st.wb = d.ours; if (st.status !== "gen" && LEADS.indexOf(LEADS[L]) >= 0 && S[L] === st) renderFoot(); break;
+    case "writingbench": st.wb = d.ours; if (st.result && cur() === st) renderFoot(); loadHistory(); break;
   }
 }
 async function generate() {
-  const st = S[L], lead = LEADS[L];
+  if (!LEADS.length) return;
+  const st = cur(), lead = LEADS[L];
   if (st.status === "gen") return;
-  const intent = $("intent").value.trim() || lead.suggest;
+  const intent = $("intent").value.trim() || lead.suggest || "";
+  if (!intent) return $("intent").focus();
   $("intent").value = intent; st.intent = intent;
   Object.assign(st, { status: "gen", A: 0, result: null, wb: null, pending: null });
   const run = ++RUN, first = lead.name.split(" ")[0];
   updateGhost(); renderLeads();
   $("tabs").innerHTML = ""; $("subj").textContent = ""; $("body").innerHTML = ""; $("bottom").classList.remove("show");
-  const res = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ request: intent, lead: lead.id }) });
-  const { run_id } = await res.json();
+  const { run_id } = await post("/api/ask", { request: intent, lead: lead.id });
   let since = 0, ended = false, failed = null;
   while (!ended) {
     const evs = await (await fetch(`/api/runs/${run_id}/events?since=${since}`)).json();
@@ -287,7 +399,7 @@ async function generate() {
       if (ev.station === "run" && ev.status === "fail") { failed = ev.title; ended = true; }
       else if (ev.station === "run" && ev.status === "end") ended = true;
       else onEvent(ev, st, first);
-      if (ev.station === "result" && run === RUN) { await waitQueue(); await reveal(st, run); }
+      if (ev.station === "result" && run === RUN) { await waitQueue(); await reveal(st, run); loadHistory(); }
     }
     if (!ended) await sleep(350);
   }
@@ -300,8 +412,7 @@ async function reveal(st, run) {
   setStatus("Writing");
   if (opt.subject && !(await type($("subj"), opt.subject, run))) return;
   if (!(await type($("body"), opt.body, run))) return;
-  const spans = opt.spans || [];
-  const shown = new Set();
+  const spans = opt.spans || [], shown = new Set();
   renderOption(opt, (i) => shown.has(i));
   for (let i = 0; i < spans.length; i++) {
     setStatus(`Checking facts against memory: ${i + 1} of ${spans.length}`); await sleep(320); if (run !== RUN) return;
@@ -318,34 +429,88 @@ function currentText() {
   return subj ? `Subject: ${subj}\n\n${body}` : body;
 }
 async function approve() {
-  const st = S[L]; if (st.status !== "done") return;
+  const st = cur(); if (st.status !== "done") return;
   const opt = st.result.options[st.A], original = opt.text.trim(), edited = currentText();
-  let msg = LEADS[L].kind === "post" ? "Approved · log engagement after you post" : `Approved for ${LEADS[L].name}`;
+  let msg = LEADS[L].kind === "post" ? "Approved · log engagement after you post" : `Approved: ${LEADS[L].name}`;
   if (st.result.signal === "edits" && edited !== original) {
-    const r = await (await fetch("/api/feedback/edit", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ agent: st.result.agent, brief: st.result.brief, original, edited }) })).json();
+    const r = await post("/api/feedback/edit", { agent: st.result.agent, brief: st.result.brief, original, edited });
     if (r.saved) msg = `Approved · your edit is a training pair (${r.changed_pct}% changed, ${r.queued} queued)`;
   }
-  opt.text = edited; st.status = "approved"; renderLeads(); renderCompose(); toast(msg);
+  if (st.result.history_id) await post(`/api/history/${st.result.history_id}`, { status: "approved", text: edited });
+  opt.text = edited; st.status = "approved"; renderLeads(); renderCompose(); toast(msg); loadHistory();
 }
 async function logEngagement() {
-  const st = S[L], imp = +$("imp").value, lk = +$("lk").value;
+  const st = cur(), imp = +$("imp").value, lk = +$("lk").value;
   if (!imp) return $("imp").focus();
-  const r = await (await fetch("/api/feedback/engagement", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ agent: st.result.agent, brief: st.result.brief, text: st.result.options[st.A].text, impressions: imp, engagements: lk }) })).json();
+  const r = await post("/api/feedback/engagement", { agent: st.result.agent, brief: st.result.brief, text: st.result.options[st.A].text, impressions: imp, engagements: lk });
   toast(`Logged · ${r.per_1k} per 1,000 impressions · ${r.queued} results queued for training`);
 }
 function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); setTimeout(() => e.classList.remove("show"), 2400); }
 
+// ---------- history cards + expanded view ----------
+const ago = (ts) => { const m = Math.round((Date.now() / 1000 - ts) / 60); return m < 1 ? "just now" : m < 60 ? `${m}m ago` : `${Math.round(m / 60)}h ago`; };
+async function loadHistory() { HIST = await (await fetch(`/api/history?project=${encodeURIComponent(WS.projects[P].id)}`)).json(); renderCards(); }
+function renderCards() {
+  const mine = LEADS[L] && LEADS[L].id;
+  if (!HIST.length) { $("cards").innerHTML = `<div class="label" style="color:var(--dim)">Nothing yet in this project.</div>`; return; }
+  $("cards").innerHTML = HIST.map((h) => {
+    const o = h.option || {}, npass = (h.tests || []).filter((t) => t.passed).length;
+    const preview = o.subject ? `<strong>${esc(o.subject)}</strong> · ${esc(o.body)}` : esc(h.text);
+    return `<div class="card ${h.item === mine ? "mine" : ""}" data-id="${h.id}">
+      <div class="h"><b>${esc(h.item_name)}</b><span>${ago(h.ts)}</span></div>
+      <div class="x">${preview}</div>
+      <div class="f">${h.status === "approved" ? '<span class="ok">Approved</span>' : "Draft"} · ${npass}/${(h.tests || []).length} tests${h.wb ? " · WB " + h.wb : ""}</div></div>`;
+  }).join("");
+  document.querySelectorAll(".card").forEach((c) => (c.onclick = () => openView(c.dataset.id)));
+}
+let VIEW = null;
+function openView(id) {
+  const h = HIST.find((x) => x.id === id); if (!h) return;
+  VIEW = h;
+  const versions = HIST.filter((x) => x.item === h.item);
+  $("vers").innerHTML = versions.map((v, i) => `<div class="ver ${v.id === id ? "on" : ""}" data-id="${v.id}"><div class="a">Version ${versions.length - i}${v.status === "approved" ? " · approved" : ""}</div><div class="b">${ago(v.ts)} · ${esc(v.intent).slice(0, 60)}</div></div>`).join("");
+  document.querySelectorAll(".ver").forEach((v) => (v.onclick = () => openView(v.dataset.id)));
+  $("vMeta").textContent = `${h.item_name} · ${h.agent_title} v${h.version} · ${new Date(h.ts * 1000).toLocaleString()}`;
+  const o = h.option || { subject: "", body: h.text, spans: [] };
+  if (h.status === "approved" && h.text !== (o.text || "").trim()) {
+    const m = h.text.match(/^Subject:\s*(.+)\n+/);
+    $("vSubj").textContent = m ? m[1] : ""; $("vBody").textContent = m ? h.text.slice(m[0].length) : h.text;
+  } else renderOption(o, () => true, $("vSubj"), $("vBody"));
+  const msgs = (h.prompt || []).map((m) => `<b>${m.role}</b>\n${esc(m.content)}`).join("\n\n");
+  $("vPromptBox").innerHTML = `<b>You asked</b>\n${esc(h.intent)}\n\n<b>Request</b>\n${esc(h.request)}\n\n${msgs}`;
+  $("vPromptBox").classList.remove("show"); $("vPrompt").textContent = "Prompt";
+  const npass = (h.tests || []).filter((t) => t.passed).length;
+  $("vFoot").innerHTML = `<span><b>${npass}/${(h.tests || []).length}</b> tests</span><span><b>${h.drafts_total}</b> drafts over <b>${h.rounds}</b> round${h.rounds > 1 ? "s" : ""}</span><span>Slop <b>${h.slop}</b></span><span>WritingBench <b>${h.wb ?? "…"}</b>/10</span><span>${h.status === "approved" ? "Approved" : "Draft"}</span>`;
+  $("modal").classList.add("show");
+}
+$("vPrompt").onclick = () => { const b = $("vPromptBox"); b.classList.toggle("show"); $("vPrompt").textContent = b.classList.contains("show") ? "Hide prompt" : "Prompt"; if (b.classList.contains("show")) b.scrollIntoView({ behavior: "smooth" }); };
+$("vClose").onclick = () => $("modal").classList.remove("show");
+$("modal").onclick = (e) => { if (e.target.id === "modal") $("modal").classList.remove("show"); };
+$("vOpen").onclick = () => {
+  const h = VIEW; if (!h) return;
+  const i = LEADS.findIndex((x) => x.id === h.item);
+  $("modal").classList.remove("show");
+  if (i < 0) return;
+  switchLead(i);
+  const st = cur();
+  st.intent = h.intent; $("intent").value = h.intent;
+  st.result = { options: [h.option], tests: h.tests, rounds: [], drafts_total: h.drafts_total, slop: h.slop, champion: "", passed: h.passed,
+    title: h.agent_title, version: h.version, agent: h.agent, brief: h.request, signal: h.kind === "post" ? "engagement" : "edits", unsupported: [], history_id: h.id };
+  st.wb = h.wb ? { score: h.wb, criteria: h.wb_criteria || [], judge: "" } : null;
+  st.status = h.status === "approved" ? "approved" : "done"; st.A = 0;
+  renderLeads(); renderCompose(); updateGhost();
+};
+
 // ---------- keys + tooltip ----------
 $("intent").addEventListener("input", updateGhost);
 $("intent").addEventListener("keydown", (e) => {
-  if (e.key === "Tab") { e.preventDefault(); if (S[L].status === "idle") { $("intent").value = LEADS[L].suggest; updateGhost(); } }
+  if (e.key === "Tab") { e.preventDefault(); if (cur().status === "idle" && LEADS[L].suggest) { $("intent").value = LEADS[L].suggest; updateGhost(); } }
   else if (e.key === "Enter" && !(e.metaKey || e.ctrlKey)) { e.preventDefault(); generate(); }
 });
 document.addEventListener("keydown", (e) => {
-  const editing = document.activeElement && document.activeElement.isContentEditable;
-  if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !editing) { e.preventDefault(); switchLead((L + (e.key === "ArrowDown" ? 1 : LEADS.length - 1)) % LEADS.length); }
+  const a = document.activeElement, editing = a && (a.isContentEditable || (a.tagName === "INPUT" && a.id !== "intent"));
+  if (e.key === "Escape") $("modal").classList.remove("show");
+  if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !editing && LEADS.length) { e.preventDefault(); switchLead((L + (e.key === "ArrowDown" ? 1 : LEADS.length - 1)) % LEADS.length); }
   else if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); approve(); }
 });
 $("send").onclick = approve;
@@ -354,7 +519,9 @@ const tip = $("tip");
 document.addEventListener("mouseover", (e) => {
   const f = e.target.closest(".fx");
   if (!f) { tip.classList.remove("show"); return; }
-  const st = S[L], opt = (st.result || st.pending || { options: [{}] }).options[st.A || 0];
+  let opt;
+  if (f.closest("#modal")) opt = (VIEW && VIEW.option) || {};
+  else { const st = cur(); opt = (st.result || st.pending || { options: [{}] }).options[st.A || 0]; }
   const sp = (opt.spans || [])[+f.dataset.i];
   if (!sp) return;
   const state = f.classList.contains("ok") ? "ok" : f.classList.contains("bad") ? "bad" : "wait";
@@ -365,15 +532,16 @@ document.addEventListener("mouseover", (e) => {
   let top = r.top - tip.offsetHeight - 10; if (top < 10) top = r.bottom + 10;
   tip.style.top = top + "px"; tip.classList.add("show");
 });
+tip.style.zIndex = 30;
 
 (async () => {
   STATUS = await (await fetch("/api/status")).json();
   const local = STATUS.writer_base_url && STATUS.writer_base_url !== "openai";
-  $("run").innerHTML = STATUS.mock ? `<span class="dot mock"></span>Mock mode · no model calls`
-    : `<span class="dot"></span>${local ? "Running locally" : "Live"} · ${esc(writerName())} · memory ${STATUS.memory === "gbrain" ? "GBrain" : "JSON"}`;
-  LEADS = await (await fetch("/api/leads")).json();
-  S = LEADS.map(() => ({ status: "idle", intent: "", A: 0 }));
-  renderLeads(); renderCompose(); updateGhost(); $("intent").focus();
+  $("run").innerHTML = STATUS.mock ? `<span class="dot mock"></span>Mock mode`
+    : `<span class="dot"></span>${local ? "Running locally" : "Live"} · ${esc(writerName())} · ${STATUS.memory === "gbrain" ? "GBrain" : "JSON"}`;
+  await loadWS();
+  switchProject(0);
+  $("intent").focus();
 })();
 </script>
 </body>

@@ -32,7 +32,7 @@ cp .env.example .env          # add OPENAI_API_KEY (without it: MOCK mode, canne
 python app.py
 ```
 
-- http://localhost:8000: compose. Pick a lead (from the CRM) or a post, say what it should do (Tab accepts the suggestion), Enter writes. Hover any underlined fact to see its source in company memory. Edit the text, then Approve: your edit becomes a training pair. Posts log engagement after approval.
+- http://localhost:8000: compose. Projects are tabs across the top; each project's emails and posts are on the left (+ Add to create one); everything generated is on the right (click a card to expand it, see the prompt that produced it, and switch between earlier versions). Pick an item, say what it should do (Tab accepts the suggestion), Enter writes. Hover any underlined fact to see its source in company memory. Edit the text, then Approve: your edit becomes a training pair. Posts log engagement after approval.
 - http://localhost:8000/ask: the simple "What are you looking for?" page
 - http://localhost:8000/architecture: step-by-step architecture (→ / space)
 - http://localhost:8000/comparison: same brief, plain model vs our agent, plus a column to paste and score any other model's output

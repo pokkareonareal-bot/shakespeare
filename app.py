@@ -23,6 +23,7 @@ from core import config, memory, registry
 from core.events import new_run, read_events
 from qa import claims, slop
 from service import ask as svc
+from service import workspace
 
 app = FastAPI(title="Shakespeare: self-improving writing agents")
 UI = config.ROOT / "ui"
@@ -52,6 +53,24 @@ class Text(BaseModel):
     text: str
 
 
+class NewProject(BaseModel):
+    name: str
+
+
+class NewItem(BaseModel):
+    project: str
+    kind: str = "email"
+    name: str
+    title: str = ""
+    note: str = ""
+    suggest: str = ""
+
+
+class HistoryUpdate(BaseModel):
+    status: str | None = None
+    text: str | None = None
+
+
 def _start(kind: str, text: str, **kw) -> dict:
     run_id = new_run(kind, text)
     kw = {k: v for k, v in kw.items() if v is not None}
@@ -79,6 +98,31 @@ def api_compare(r: Req):
 @app.get("/api/leads")
 def api_leads():
     return svc.leads()
+
+
+@app.get("/api/workspace")
+def api_workspace():
+    return workspace.load()
+
+
+@app.post("/api/projects")
+def api_new_project(p: NewProject):
+    return workspace.add_project(p.name)
+
+
+@app.post("/api/items")
+def api_new_item(i: NewItem):
+    return workspace.add_item(i.project, i.kind, i.name, i.title, i.note, i.suggest)
+
+
+@app.get("/api/history")
+def api_history(project: str | None = None, item: str | None = None):
+    return workspace.history(project, item)
+
+
+@app.post("/api/history/{hid}")
+def api_history_update(hid: str, u: HistoryUpdate):
+    return workspace.update_history(hid, **{k: v for k, v in u.model_dump().items() if v is not None})
 
 
 @app.get("/api/runs/{run_id}/events")

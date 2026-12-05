@@ -26,6 +26,7 @@ from core.events import emit, new_run
 from factory.pipeline import hire
 from qa import arena, claims, rules, slop, suite, writingbench
 
+from . import workspace
 from .spans import fact_spans
 
 LEADS_FILE = config.DATA_DIR / "crm" / "leads.json"
@@ -39,8 +40,12 @@ def compose_request(intent: str, lead: dict | None) -> str:
     if not lead:
         return intent
     if lead.get("kind") == "post":
-        return f"Instagram caption: {lead['name']}. Goal: {intent}"
-    return f"Cold sales email to {lead['name']}, {lead['title']}. Goal: {intent}"
+        return f"Instagram caption: {lead['name']}" + (f" ({lead['title']})" if lead.get("title") else "") + f". Goal: {intent}"
+    if lead.get("kind") == "email":
+        if lead.get("facts_tag"):
+            return f"Cold sales email to {lead['name']}, {lead['title']}. Goal: {intent}"
+        return f"Email: {lead['name']}" + (f" ({lead['title']})" if lead.get("title") else "") + f". Goal: {intent}"
+    return f"{lead['name']}: {intent}"
 
 
 def split_subject(text: str) -> dict:
@@ -202,19 +207,24 @@ def text_factory(name: str, module: dict, request: str, run_id: str, extra_facts
         if champion["passed"]:
             break
     champion["n"] = len(rounds)
-    return champion, rounds, facts, crit
+    return champion, rounds, facts, crit, messages
 
 
 def ask(request: str, run_id: str | None = None, compare: bool = False, lead_id: str | None = None,
         wb: bool = True) -> dict:
-    lead = next((l for l in leads() if l["id"] == lead_id), None)
+    intent = request
+    project, lead = workspace.find_item(lead_id)
+    if lead is None:
+        lead = next((l for l in leads() if l["id"] == lead_id), None)
     request = compose_request(request, lead)
     run_id = run_id or new_run("compare" if compare else "ask", request)
     emit(run_id, "run", "start", request, data={"mock": config.MOCK})
     try:
-        lead_facts = [f for f in memory.load_facts() if lead_id and lead_id in f.tags]
+        tag = (lead or {}).get("facts_tag") or lead_id
+        lead_facts = [f for f in memory.load_facts() if tag and tag in f.tags]
         if lead:
-            emit(run_id, "lead", "done", f"Read {lead['name']}'s CRM record", data={"lead": lead, "facts": [f.__dict__ for f in lead_facts]})
+            emit(run_id, "lead", "done", f"Read {lead['name']}'s CRM record" if lead_facts else f"Opened {lead['name']}",
+                 data={"lead": lead, "facts": [f.__dict__ for f in lead_facts]})
         reg = registry.load()
         name = route(request, reg)
         if name:
@@ -230,7 +240,7 @@ def ask(request: str, run_id: str | None = None, compare: bool = False, lead_id:
 
         entry, module = reg[name], registry.load_module(name)
         spec = module["spec"]
-        best, rounds, facts, crit = text_factory(name, module, request, run_id, lead_facts)
+        best, rounds, facts, crit, messages = text_factory(name, module, request, run_id, lead_facts)
 
         texts = [best["text"]]
         with ThreadPoolExecutor(max_workers=2) as ex:
@@ -250,12 +260,20 @@ def ask(request: str, run_id: str | None = None, compare: bool = False, lead_id:
             result["baseline"] = base
             emit(run_id, "compare", "done", f"plain model slop {base['slop']} vs ours {best['slop']}",
                  data={"ours": best, "baseline": base, "brief": request})
+        rec = workspace.add_history({
+            "project": (project or {}).get("id"), "item": lead_id, "item_name": (lead or {}).get("name", request[:40]),
+            "kind": (lead or {}).get("kind", "doc"), "intent": intent, "request": request, "run_id": run_id,
+            "agent": name, "agent_title": entry.get("title"), "version": entry.get("version"),
+            "text": best["text"], "option": options[0], "tests": best["tests"], "passed": best["passed"],
+            "slop": best["slop"], "rounds": len(rounds), "drafts_total": result["drafts_total"], "prompt": messages})
+        result["history_id"] = rec["id"]
         emit(run_id, "result", "done", "Result ready", data=result)
         if wb:
             wbres = {"ours": best["writingbench"] or writingbench.evaluate(request, best["text"], crit)}
             if compare:
                 wbres["baseline"] = writingbench.evaluate(request, result["baseline"]["text"], crit)
             result["writingbench"] = wbres
+            workspace.update_history(rec["id"], wb=wbres["ours"]["score"], wb_criteria=wbres["ours"]["criteria"])
             emit(run_id, "writingbench", "done",
                  " · ".join(f"{k} {v['score']}/10" for k, v in wbres.items()), data=wbres)
         emit(run_id, "run", "end", "Done")

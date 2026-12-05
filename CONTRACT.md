@@ -1,0 +1,79 @@
+# Contract: how the pieces connect
+
+Change these only together. Everything else is free to change.
+
+## Who owns what
+
+| Folder | Owner | What |
+|---|---|---|
+| `factory/`, `conductor/` | Person A | Spec, build, deploy agents; the hire loop; the conductor |
+| `core/`, `qa/`, `bench/` | Person B | Memory (GBrain/JSON), runtime, slop score, claim check, audition, comparison benchmark |
+| `ui/`, `app.py`, `training/` | Claude | UI, architecture page, LoRA/DPO training code |
+
+Only edit your own folders. Pull before you push.
+
+## 1. Module = a folder
+
+```
+modules/<name>/spec.json     written by spec agent
+modules/<name>/prompt.md     template with {brief} {facts} {rules} {format}
+modules/<name>/config.json   temperature, n_variants, writer model, adapter (LoRA slot)
+modules/registry.json        deployed modules (the seating chart)
+```
+
+## 2. spec.json
+
+```json
+{
+  "name": "cold-sales-email",
+  "title": "Cold sales emails",
+  "task": "a cold sales email to an office manager",
+  "channel": "email",
+  "inputs": ["brief"],
+  "output_format": "Subject line, then a 60-110 word email, one clear ask.",
+  "brand_rules": {"banned_words": [], "max_words": 130, "allow_exclamation": false,
+                  "allow_emoji": false, "must_include": [], "other": []},
+  "fact_tags": ["b2b", "office", "sales"],
+  "metric": "positive reply rate",
+  "quality_bar": {"max_slop": 20, "max_unsupported_claims": 0},
+  "test_briefs": ["...5 briefs..."],
+  "n_variants": 3
+}
+```
+
+## 3. Functions
+
+```python
+core.memory.search(query, tags=None, k=8) -> (list[Fact], backend_used)
+core.runtime.run_module(name, brief, n=None, run_id=None, module=None)
+    -> {"module", "brief", "messages", "facts", "drafts": [str]}
+core.runtime.run_baseline(spec, brief, facts) -> str          # plain model, same facts
+qa.slop.score(text) -> {"score": 0-100, "score_eqbench_lists", "hits": [{start,end,text,kind}], ...}
+qa.claims.check(text, facts) -> {"claims": [...], "unsupported": [{claim, why, layer}]}
+qa.audition.audition(name, module, run_id) -> {"passed", "slop", "baseline_slop",
+    "unsupported_claims", "baseline_unsupported_claims", "violations", "notes": [str]}
+factory.pipeline.hire(request, run_id=None) -> {"run_id", "passed", "module", "report"}
+conductor.conductor.perform(request, run_id=None) -> {"run_id", "results"}
+```
+
+## 4. Events (the UI reads only these)
+
+`runs/<run_id>/events.jsonl`, one JSON per line, written with `core.events.emit(run_id, station, status, title, detail, data)`.
+
+| station | status | data |
+|---|---|---|
+| `run` | start / end / fail | `{mock}` |
+| `spec` | start / done | `{spec}` |
+| `build` | start / done | `{template, config}` |
+| `audition` | start / compare / done / fail | compare: `{brief, ours, baseline, messages}`; done/fail: report |
+| `deploy` | done | registry entry |
+| `conductor` | start / done | `{plan: [{module, brief}]}` |
+| `memory` | done | `{backend, facts}` |
+| `musician` | prompt / done | prompt: `{module, messages, fact_ids}`; done: `{module, brief, drafts: [{text, slop, hits}]}` |
+
+`ours` / `baseline` in a compare event: `{text, slop, slop_eqbench_lists, hits, unsupported, violations}`.
+
+## 5. Files the UI reads
+
+- `bench/results.json`: comparison benchmark (written by `bench/run_bench.py`)
+- `training/adapters.json`: adapter versions for the rehearsal strip (simulated today)

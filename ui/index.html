@@ -362,13 +362,15 @@ function renderCompose() {
   $("ctx").textContent = lead.note || lead.title || "";
   $("tabs").innerHTML = "";
   $("draftWrap").hidden = !ready;
+  // the grey suggestion and the placeholder must never show together
+  $("intent").placeholder = lead.suggest ? "" : (PLACE[lead.kind] || PLACE.doc);
   if (st.status !== "gen") setAgent(ready && st.result.agent ? st.result.agent : guessAgent(lead), "Ready");
   if (ready) {
     renderOption(st.result.options[st.A]);
     const editable = st.status === "done" ? "true" : "false";
     $("body").contentEditable = editable; $("subj").contentEditable = editable;
   } else if (st.status === "idle") {
-    $("subj").innerHTML = ""; $("intent").placeholder = PLACE[lead.kind] || PLACE.doc;
+    $("subj").innerHTML = "";
     $("body").innerHTML = ""; $("body").contentEditable = "false"; $("subj").contentEditable = "false";
   }
   $("bottom").classList.toggle("show", ready);
